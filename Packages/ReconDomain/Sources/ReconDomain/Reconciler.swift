@@ -32,8 +32,8 @@ public struct Reconciler: ReconciliationEngine {
         var discrepancies: [Discrepancy] = []
 
         // Шаг 0. Дубли внутри каждой стороны.
-        let gatewayScan = scanDuplicates(in: gateway, side: .gateway)
-        let bankScan = scanDuplicates(in: bank, side: .bank)
+        let gatewayScan = try scanSide(gateway, side: .gateway)
+        let bankScan = try scanSide(bank, side: .bank)
         discrepancies += gatewayScan.duplicates
         discrepancies += bankScan.duplicates
 
@@ -42,20 +42,27 @@ public struct Reconciler: ReconciliationEngine {
         var unmatchedGateway: [Int] = []
         var matchedBank: Set<Int> = []
 
-        var bankByExternalId: [String: Int] = [:]
-        for index in bankScan.primary {
-            bankByExternalId[bank[index].externalId] = index
+        // На стороне может остаться несколько записей с одним идентификатором —
+        // это разные операции, которым не повезло с идентификатором. Пары
+        // строятся по очереди: сколько записей нашлось с обеих сторон, столько
+        // пар и выйдет, лишние идут дальше как непарные.
+        var bankQueues: [String: [Int]] = [:]
+        for index in bankScan.pool {
+            bankQueues[bank[index].externalId, default: []].append(index)
         }
 
-        for index in gatewayScan.primary {
-            if let bankIndex = bankByExternalId[gateway[index].externalId] {
+        for index in gatewayScan.pool {
+            let externalId = gateway[index].externalId
+            if var queue = bankQueues[externalId], !queue.isEmpty {
+                let bankIndex = queue.removeFirst()
+                bankQueues[externalId] = queue
                 pairs.append((gateway: index, bank: bankIndex))
                 matchedBank.insert(bankIndex)
             } else {
                 unmatchedGateway.append(index)
             }
         }
-        let unmatchedBank = bankScan.primary.filter { !matchedBank.contains($0) }
+        let unmatchedBank = bankScan.pool.filter { !matchedBank.contains($0) }
 
         // Шаг 2. Фолбэк по сумме, валюте и дате.
         let candidates = try fallbackCandidates(
@@ -119,50 +126,87 @@ public struct Reconciler: ReconciliationEngine {
 
 private extension Reconciler {
 
-    /// Результат разбора одной стороны на «первые» записи и дубли.
-    struct DuplicateScan {
-        /// Индексы записей, участвующих в сопоставлении: по одной на `externalId`,
-        /// в порядке первого появления.
-        let primary: [Int]
+    /// Результат разбора одной стороны: что идёт в сопоставление
+    /// и какие идентификаторы повторяются.
+    struct SideScan {
+        /// Индексы записей, участвующих в сопоставлении, в порядке входа.
+        /// Схлопнуты только точные копии — см. `scanSide`.
+        let pool: [Int]
         /// Готовые расхождения класса `duplicate`.
         let duplicates: [Discrepancy]
     }
 
-    /// Находит повторы `externalId` внутри одной стороны.
+    /// Находит повторы `externalId` внутри одной стороны и решает,
+    /// какие записи идут в сопоставление.
     ///
-    /// На каждый повторяющийся идентификатор — ровно одно расхождение,
-    /// независимо от числа копий: дубль это свойство идентификатора,
-    /// а не отдельной строки.
-    func scanDuplicates(in transactions: [Transaction], side: Side) -> DuplicateScan {
-        var counts: [String: Int] = [:]
-        var firstIndex: [String: Int] = [:]
+    /// На каждый повторяющийся идентификатор — ровно одно расхождение
+    /// `duplicate`, независимо от числа копий: дубль это свойство
+    /// идентификатора, а не строки.
+    ///
+    /// Из сопоставления выбывают **только точные копии** — записи, у которых
+    /// совпали идентификатор, сумма с валютой и дата. Такая копия ничего
+    /// не добавляет к картине, и `EXPECTED.md` требует, чтобы она не
+    /// превращалась во второе расхождение. А запись с тем же идентификатором,
+    /// но другой суммой или датой — это отдельная операция, и она обязана
+    /// дойти до результата: по `SPEC.md` операция, которая есть у одной
+    /// стороны и которой нет у другой, — это `missingIn…`, а не «поглощена
+    /// дублем». Иначе деньги остаются в дельте, а строки, объясняющей их,
+    /// в отчёте нет.
+    func scanSide(_ transactions: [Transaction], side: Side) throws -> SideScan {
+        var groups: [String: [Int]] = [:]
         var order: [String] = []
-        var primary: [Int] = []
-
         for (index, transaction) in transactions.enumerated() {
-            let key = transaction.externalId
-            let count = (counts[key] ?? 0) + 1
-            counts[key] = count
-            if count == 1 {
-                firstIndex[key] = index
-                order.append(key)
-                primary.append(index)
+            if groups[transaction.externalId] == nil { order.append(transaction.externalId) }
+            groups[transaction.externalId, default: []].append(index)
+        }
+
+        var pool: [Int] = []
+        var duplicates: [Discrepancy] = []
+
+        for externalId in order {
+            let indices = groups[externalId] ?? []
+
+            if indices.count > 1, let first = indices.first {
+                let transaction = transactions[first]
+                let note = "Идентификатор встречается \(indices.count) \(Self.times(indices.count)) "
+                    + "на стороне «\(side.title)»"
+                duplicates.append(
+                    Discrepancy(
+                        kind: .duplicate,
+                        gateway: side == .gateway ? transaction : nil,
+                        bank: side == .bank ? transaction : nil,
+                        note: note
+                    )
+                )
             }
+
+            var kept: [Int] = []
+            for index in indices {
+                var isExactCopy = false
+                for keptIndex in kept {
+                    if try Self.isSameOperation(transactions[keptIndex], transactions[index]) {
+                        isExactCopy = true
+                        break
+                    }
+                }
+                if !isExactCopy { kept.append(index) }
+            }
+            pool.append(contentsOf: kept)
         }
 
-        let duplicates: [Discrepancy] = order.compactMap { key in
-            guard let count = counts[key], count > 1, let index = firstIndex[key] else { return nil }
-            let transaction = transactions[index]
-            let note = "Идентификатор встречается \(count) \(Self.times(count)) на стороне «\(side.title)»"
-            return Discrepancy(
-                kind: .duplicate,
-                gateway: side == .gateway ? transaction : nil,
-                bank: side == .bank ? transaction : nil,
-                note: note
-            )
-        }
+        return SideScan(pool: pool.sorted(), duplicates: duplicates)
+    }
 
-        return DuplicateScan(primary: primary, duplicates: duplicates)
+    /// Одна и та же операция, записанная дважды: совпали идентификатор,
+    /// сумма с валютой и момент.
+    ///
+    /// Назначение платежа намеренно не сравнивается: это недоверенный
+    /// свободный текст, и различие в нём не делает операцию другой.
+    static func isSameOperation(_ lhs: Transaction, _ rhs: Transaction) throws -> Bool {
+        guard lhs.externalId == rhs.externalId else { return false }
+        guard lhs.amount.currency == rhs.amount.currency else { return false }
+        guard try lhs.amount.compare(to: rhs.amount) == .orderedSame else { return false }
+        return lhs.date == rhs.date
     }
 }
 
@@ -251,12 +295,15 @@ private extension Reconciler {
 
         if gateway.date != bank.date {
             let distance = abs(bank.date.timeIntervalSince(gateway.date))
-            return Discrepancy(
-                kind: .timeShift,
-                gateway: gateway,
-                bank: bank,
-                note: "Даты различаются: \(Self.humanDuration(distance))"
-            )
+            var note = "Даты различаются: \(Self.humanDuration(distance))"
+            if gateway.externalId != bank.externalId {
+                // Пара сведена вторым шагом. В списке виден только
+                // идентификатор шлюза, поэтому банковский называем в пояснении:
+                // без него непонятно, почему эти две строки вообще вместе.
+                note = "Сопоставлено по сумме и дате: шлюз \(gateway.externalId), "
+                    + "банк \(bank.externalId). " + note
+            }
+            return Discrepancy(kind: .timeShift, gateway: gateway, bank: bank, note: note)
         }
 
         return nil
@@ -316,9 +363,13 @@ private extension Reconciler {
         }
     }
 
-    /// Разница дат словами: «3 мин» или «45 с».
+    /// Разница дат словами: «3 мин», «45 с», «меньше секунды».
+    ///
+    /// Отдельный случай для долей секунды нужен затем, что расхождение
+    /// в этом случае есть, и написать про него «0 с» — значит соврать.
     static func humanDuration(_ interval: TimeInterval) -> String {
         let seconds = Int(abs(interval).rounded())
+        if seconds == 0 { return "меньше секунды" }
         if seconds >= 60, seconds % 60 == 0 { return "\(seconds / 60) мин" }
         if seconds >= 60 { return "\(seconds / 60) мин \(seconds % 60) с" }
         return "\(seconds) с"

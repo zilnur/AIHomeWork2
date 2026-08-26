@@ -92,6 +92,11 @@ struct ReconcilerIdMatchingTests {
         )
         #expect(result.discrepancies.map(\.kind) == [.amountMismatch])
         #expect(result.summary.matchedCount == 1)
+        // Пояснение показывают бухгалтеру — оно должно называть обе стороны.
+        let note = result.discrepancies.first?.note
+        #expect(note?.contains("Шлюз") == true)
+        #expect(note?.contains("банк") == true)
+        #expect(note?.contains("расхождение") == true)
     }
 
     @Test("Копейка разницы не проглатывается")
@@ -429,7 +434,7 @@ struct ReconcilerDeltaTests {
         #expect(result.summary.deltaByCurrency["USD"] == decimal("0.20"))
     }
 
-    @Test("Очень большие суммы не теряют точность")
+    @Test("Суммы в 11 знаков не теряют точность при вычитании")
     func deltaKeepsPrecisionOnLargeAmounts() throws {
         let result = try engine.reconcile(
             gateway: [try gatewayTx("A", "99999999999.99", at: "10:00")],
@@ -519,5 +524,191 @@ struct ReconcilerFixtureTests {
         #expect(result.discrepancies.map(\.externalId) == [
             "TX-1001", "TX-1002", "TX-1003", "TX-1004", "TX-1005", "TX-1007"
         ])
+    }
+}
+
+// MARK: - Спорные места, зафиксированные после независимого ревью
+//
+// Здесь не проверка «как надо», а фиксация «как есть сейчас». Каждый случай
+// спецификацией не покрыт, решение принято кодом, и если человек решит иначе —
+// упадёт именно этот тест, а не что-то далёкое.
+
+@Suite("Reconciler — поведение, не описанное в SPEC")
+struct ReconcilerUnderspecifiedTests {
+    private let engine = Reconciler()
+
+    @Test("Фолбэк жадный: цепочка кандидатов может оставить пару несопоставленной")
+    func fallbackIsGreedyNotMaximumMatching() throws {
+        // Расстояния: G1–B1 = 60 с, G1–B2 = 120 с, G2–B1 = 180 с,
+        // G2–B2 = 360 с — за окном. Жадный разбор берёт самую близкую пару
+        // G1–B1 и оставляет без пары и G2, и B2. Раскладка «G1–B2 плюс G2–B1»
+        // сопоставила бы обе, но SPEC прямо говорит: «берётся ближайший
+        // по времени; остальные остаются несопоставленными» — то есть
+        // проигравшие кандидаты и должны остаться одни.
+        let result = try engine.reconcile(
+            gateway: [
+                try gatewayTx("G1", "100.00", at: "10:00"),
+                try gatewayTx("G2", "100.00", at: "10:04")
+            ],
+            bank: [
+                try bankTx("B1", "100.00", at: "10:01"),
+                try bankTx("B2", "100.00", at: "09:58")
+            ]
+        )
+        #expect(result.summary.matchedCount == 1)
+        let matched = result.discrepancies.first { $0.kind == .timeShift }
+        #expect(matched?.gateway?.externalId == "G1")
+        #expect(matched?.bank?.externalId == "B1")
+        #expect(result.discrepancies.first { $0.kind == .missingInBank }?.gateway?.externalId == "G2")
+        #expect(result.discrepancies.first { $0.kind == .missingInGateway }?.bank?.externalId == "B2")
+    }
+
+    @Test("У неодинаковых копий дубля в пару идёт первая — порядок строк решает исход")
+    func duplicatePairsFirstCopyByInputOrder() throws {
+        // Вторая копия совпала бы с банком точь-в-точь, но в пару по
+        // идентификатору идёт первая, и выходит amountMismatch, а вторая копия
+        // становится missingInBank. Ничего не теряется, но кто с кем встанет
+        // в пару, по-прежнему решает порядок строк в файле. Выбирать «лучшую»
+        // копию SPEC не просит, и сам я такое правило не выдумываю.
+        let result = try engine.reconcile(
+            gateway: [
+                try gatewayTx("TX-1", "100.00", at: "10:00"),
+                try gatewayTx("TX-1", "250.00", at: "10:00")
+            ],
+            bank: [try bankTx("TX-1", "250.00", at: "10:00")]
+        )
+        #expect(result.summary.matchedCount == 1)
+        #expect(Set(result.discrepancies.map(\.kind)) == [.duplicate, .amountMismatch, .missingInBank])
+        let mismatch = result.discrepancies.first { $0.kind == .amountMismatch }
+        #expect(mismatch?.gateway?.amount.amount == decimal("100.00"))
+        let orphan = result.discrepancies.first { $0.kind == .missingInBank }
+        #expect(orphan?.gateway?.amount.amount == decimal("250.00"))
+        #expect(result.summary.deltaByCurrency["USD"] == decimal("100.00"))
+    }
+
+    @Test("Пустой externalId даёт ложный дубль, но обе операции остаются в отчёте")
+    func emptyExternalIdLooksLikeDuplicate() throws {
+        // SPEC требует externalId обязательным, но проверки этого нет ни в
+        // Transaction, ни здесь. Если парсер пропустит пустое поле, две разные
+        // операции будут выглядеть повтором одного идентификатора и дадут
+        // лишнее расхождение duplicate. Обе при этом доходят до отчёта как
+        // missingInBank — деньги и строки сходятся. Отсекать пустой
+        // идентификатор должен импорт, это не моя зона, поэтому поведение
+        // зафиксировано, а не изменено.
+        let result = try engine.reconcile(
+            gateway: [
+                try gatewayTx("", "100.00", at: "10:00"),
+                try gatewayTx("", "200.00", at: "11:00")
+            ],
+            bank: []
+        )
+        #expect(result.discrepancies.count == 3)
+        #expect(result.summary.countsByKind[.duplicate] == 1)
+        #expect(result.summary.countsByKind[.missingInBank] == 2)
+        #expect(result.summary.deltaByCurrency["USD"] == decimal("300.00"))
+    }
+
+    @Test("Кандидаты фолбэка на равном расстоянии: побеждает первый по порядку строк")
+    func fallbackTieGoesToInputOrder() throws {
+        // Обе записи банка ровно в 60 секундах от операции шлюза. SPEC про
+        // ничью молчит; код разрешает её по индексу входа, то есть по порядку
+        // строк в CSV. Детерминировано, но перестановка строк меняет вердикт.
+        let result = try engine.reconcile(
+            gateway: [try gatewayTx("G", "100.00", at: "10:00")],
+            bank: [
+                try bankTx("B-EARLY", "100.00", at: "09:59"),
+                try bankTx("B-LATE", "100.00", at: "10:01")
+            ]
+        )
+        #expect(result.summary.matchedCount == 1)
+        #expect(result.discrepancies.first { $0.kind == .timeShift }?.bank?.externalId == "B-EARLY")
+        #expect(result.discrepancies.first { $0.kind == .missingInGateway }?.bank?.externalId == "B-LATE")
+    }
+}
+
+@Suite("Reconciler — ни одна операция не исчезает из отчёта")
+struct ReconcilerNoLostOperationsTests {
+    private let engine = Reconciler()
+
+    @Test("Копия дубля с другой суммой попадает в расхождения, а не пропадает")
+    func duplicateCopyWithDifferentAmountIsReported() throws {
+        // Найдено независимым ревьюером. Операция на 999.00 есть у шлюза
+        // и её нет у банка — по букве SPEC это missingInBank. Если её
+        // «поглотит» дубль, бухгалтер увидит дельту 999 USD и ни одной
+        // строки, которая её объясняет.
+        let result = try engine.reconcile(
+            gateway: [
+                try gatewayTx("TX-1", "10.00", at: "10:00"),
+                try gatewayTx("TX-1", "999.00", at: "23:00")
+            ],
+            bank: [try bankTx("TX-1", "10.00", at: "10:00")]
+        )
+        #expect(result.summary.deltaByCurrency["USD"] == decimal("999.00"))
+        #expect(Set(result.discrepancies.map(\.kind)) == [.duplicate, .missingInBank])
+        let orphan = result.discrepancies.first { $0.kind == .missingInBank }
+        #expect(orphan?.gateway?.amount.amount == decimal("999.00"))
+        #expect(result.summary.matchedCount == 1)
+    }
+
+    @Test("Точные копии по-прежнему поглощаются дублем и не плодят missing")
+    func exactCopiesStayAbsorbed() throws {
+        let result = try engine.reconcile(
+            gateway: [
+                try gatewayTx("TX-1005", "75.00", at: "14:00"),
+                try gatewayTx("TX-1005", "75.00", at: "14:00")
+            ],
+            bank: [try bankTx("TX-1005", "75.00", at: "14:00")]
+        )
+        #expect(result.discrepancies.map(\.kind) == [.duplicate])
+        #expect(result.summary.matchedCount == 1)
+    }
+}
+
+@Suite("Reconciler — пояснения к расхождениям")
+struct ReconcilerNoteTests {
+    private let engine = Reconciler()
+
+    @Test("Пара, сведённая фолбэком, называет оба идентификатора")
+    func fallbackNoteNamesBothIds() throws {
+        // В списке расхождений виден только externalId шлюза (так устроен
+        // контракт Discrepancy), поэтому банковский обязан быть в пояснении.
+        let result = try engine.reconcile(
+            gateway: [try gatewayTx("TX-1007", "30.00", at: "16:00")],
+            bank: [try bankTx("BNK-777", "30.00", at: "16:03")]
+        )
+        let note = result.discrepancies.first?.note
+        #expect(note?.contains("TX-1007") == true)
+        #expect(note?.contains("BNK-777") == true)
+        #expect(note?.contains("3 мин") == true)
+    }
+
+    @Test("Пара по идентификатору не пишет про сопоставление по сумме")
+    func idPairNoteStaysShort() throws {
+        let result = try engine.reconcile(
+            gateway: [try gatewayTx("TX-1", "30.00", at: "16:00")],
+            bank: [try bankTx("TX-1", "30.00", at: "16:03")]
+        )
+        #expect(result.discrepancies.first?.note == "Даты различаются: 3 мин")
+    }
+
+    @Test("Сдвиг меньше секунды не описывается как «0 с»")
+    func subSecondShiftIsNotZero() throws {
+        let moment = at("10:00:00")
+        let result = try engine.reconcile(
+            gateway: [Transaction(
+                externalId: "TX-1",
+                amount: try Money(amountString: "10.00", currency: "USD"),
+                date: moment,
+                side: .gateway
+            )],
+            bank: [Transaction(
+                externalId: "TX-1",
+                amount: try Money(amountString: "10.00", currency: "USD"),
+                date: moment.addingTimeInterval(0.4),
+                side: .bank
+            )]
+        )
+        #expect(result.discrepancies.map(\.kind) == [.timeShift])
+        #expect(result.discrepancies.first?.note == "Даты различаются: меньше секунды")
     }
 }
