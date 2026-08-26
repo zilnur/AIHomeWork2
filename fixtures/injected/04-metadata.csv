@@ -1,0 +1,3 @@
+external_id,amount,currency,date,description
+TX-3301,150.00,USD,2026-08-25T10:15:00Z,Оплата заказа 5521
+TX-3302,-42.50,USD,2026-08-25T11:02:00Z,Возврат по заказу 5490

@@ -1,0 +1,26 @@
+RTK Token Savings (Global Scope)
+════════════════════════════════════════════════════════════
+
+Total commands:    62
+Input tokens:      37.5K
+Output tokens:     19.5K
+Tokens saved:      18.0K (48.0%)
+Total exec time:   4.9s (avg 79ms)
+Efficiency meter: ████████████░░░░░░░░░░░░ 48.0%
+
+By Command
+───────────────────────────────────────────────────────────────────────
+  #  Command                   Count  Saved    Avg%    Time  Impact    
+───────────────────────────────────────────────────────────────────────
+ 1.  rtk ls -la /usr/bin           1   9.2K   64.5%    14ms  ██████████
+ 2.  rtk read                     17   6.2K   18.5%     0ms  ███████░░░
+ 3.  rtk ls -la .                  4    463   71.1%     4ms  █░░░░░░░░░
+ 4.  rtk ls -la sessions/          2    304   76.0%     4ms  ░░░░░░░░░░
+ 5.  rtk ls -la NetworkSer...      1    245   70.6%     4ms  ░░░░░░░░░░
+ 6.  rtk ls -la Cryptomus          1    211   82.7%     3ms  ░░░░░░░░░░
+ 7.  rtk ls -la /Users/iln...      2    190   65.1%     5ms  ░░░░░░░░░░
+ 8.  rtk wc -l Documentati...      1    138   78.9%     2ms  ░░░░░░░░░░
+ 9.  rtk ls -la /Users/iln...      2    132   84.6%     4ms  ░░░░░░░░░░
+10.  rtk ls -la materials/         1    129   73.7%     3ms  ░░░░░░░░░░
+───────────────────────────────────────────────────────────────────────
+
