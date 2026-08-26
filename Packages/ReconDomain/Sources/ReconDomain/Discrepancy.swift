@@ -10,7 +10,7 @@ public enum DiscrepancyKind: String, Hashable, Sendable, CaseIterable, Codable {
     case amountMismatch
     /// Один `externalId` встречается больше одного раза на одной стороне.
     case duplicate
-    /// Пара найдена по сумме и дате, и даты различаются.
+    /// Пара сопоставлена — любым из двух шагов, — но даты различаются.
     case timeShift
 
     public var title: String {
