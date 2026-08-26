@@ -19,3 +19,6 @@ Package.resolved
 .env.*
 *.p12
 *.mobileprovision
+
+# Рабочие копии веток (git worktree)
+.claude/worktrees/
