@@ -21,6 +21,13 @@ public final class ImportViewModel {
 
     // MARK: Зависимости
 
+    /// Номер текущего набора файлов. Растёт при каждой смене выбора.
+    ///
+    /// Нужен, чтобы результат сверки, запущенной по прошлому набору, не лёг
+    /// поверх нового выбора: сверка идёт не мгновенно, и за это время
+    /// пользователь успевает снять или заменить файл.
+    private var selectionGeneration = 0
+
     private let engine: any ReconciliationEngine
     private let source: any TransactionSource
     private let loader: any FileDataLoading
@@ -120,6 +127,7 @@ public final class ImportViewModel {
         issues = []
         result = nil
 
+        let generation = selectionGeneration
         let source = self.source
         let engine = self.engine
         let options = self.options
@@ -142,6 +150,10 @@ public final class ImportViewModel {
                 )
             }.value
 
+            // Пока считали, выбор файлов мог смениться. Тогда этот результат
+            // относится к другой паре файлов и показывать его нельзя.
+            guard generation == selectionGeneration else { return }
+
             issues = [
                 SideIssues(side: .gateway, fileName: gateway.name, issues: outcome.gatewayIssues),
                 SideIssues(side: .bank, fileName: bank.name, issues: outcome.bankIssues)
@@ -149,6 +161,7 @@ public final class ImportViewModel {
             result = outcome.result
             state = .finished
         } catch {
+            guard generation == selectionGeneration else { return }
             state = .failed("Сверка не выполнена. \(FailureText.describe(error))")
         }
     }
@@ -158,6 +171,7 @@ public final class ImportViewModel {
     /// Смена файлов обесценивает прошлый результат: показывать сводку
     /// по старой паре файлов рядом с новыми именами — прямой способ соврать.
     private func invalidateResult() {
+        selectionGeneration += 1
         result = nil
         issues = []
         state = (gatewayFile != nil && bankFile != nil) ? .ready : .awaitingFiles

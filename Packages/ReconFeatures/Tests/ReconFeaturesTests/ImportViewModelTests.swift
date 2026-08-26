@@ -95,6 +95,34 @@ struct ImportViewModelTests {
         #expect(model.state == .finished)
     }
 
+    @Test("Файл сняли посреди сверки — старый результат не подменяет новый выбор")
+    func staleResultIsDropped() async {
+        let gate = DispatchSemaphore(value: 0)
+        let model = Fixtures.readyModel(
+            engine: FakeEngine(result: SampleData.result),
+            source: GatedSource(gate: gate)
+        )
+        let task = Task { await model.reconcile() }
+
+        var attempts = 0
+        while model.state != .reconciling && attempts < 5_000 {
+            await Task.yield()
+            attempts += 1
+        }
+        #expect(model.state == .reconciling)
+
+        // Кнопка «Убрать» во время сверки доступна — значит этот сценарий
+        // достижим руками, а не только из теста.
+        model.clear(.bank)
+        gate.signal()
+        await task.value
+
+        // Результат относился к снятой паре файлов и показан быть не должен.
+        #expect(model.result == nil)
+        #expect(model.state == .awaitingFiles)
+        #expect(model.issues.isEmpty)
+    }
+
     // MARK: Ошибки
 
     @Test("Файл не прочитался — экран показывает ошибку")
