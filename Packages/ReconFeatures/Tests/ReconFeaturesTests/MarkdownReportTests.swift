@@ -26,6 +26,29 @@ struct MarkdownReportTests {
         #expect(markdown.contains("| Расхождений | 3 |"))
     }
 
+    @Test("Отчёт называет окно допуска — цифры без правила стоят меньше")
+    func reportNamesTolerance() {
+        #expect(text().contains("| Окно допуска | 5 мин |"))
+        let wide = report.text(
+            for: SampleData.result,
+            issues: [],
+            generatedAt: generatedAt,
+            timeTolerance: 1800
+        )
+        #expect(wide.contains("| Окно допуска | 30 мин |"))
+    }
+
+    @Test("Нулевое окно в отчёте названо словами, а не «0 мин»")
+    func reportNamesExactTolerance() {
+        let exact = report.text(
+            for: SampleData.result,
+            issues: [],
+            generatedAt: generatedAt,
+            timeTolerance: 0
+        )
+        #expect(exact.contains("| Окно допуска | точное совпадение |"))
+    }
+
     @Test("Дельта в отчёте — строкой на валюту, без общего итога")
     func deltaPerCurrency() {
         let markdown = text()

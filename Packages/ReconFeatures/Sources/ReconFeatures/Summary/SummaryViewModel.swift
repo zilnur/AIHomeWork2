@@ -6,11 +6,26 @@ import ReconDomain
 /// Значение, а не объект: сводка неизменяема, менять на этом экране нечего.
 public struct SummaryViewModel: Sendable {
     public let summary: ReconciliationSummary
+    /// Окно допуска, с которым получены эти цифры.
+    public let timeTolerance: TimeInterval
     private let amounts: AmountFormatter
 
-    public init(summary: ReconciliationSummary, amounts: AmountFormatter = AmountFormatter()) {
+    public init(
+        summary: ReconciliationSummary,
+        timeTolerance: TimeInterval = ToleranceOption.default.rawValue,
+        amounts: AmountFormatter = AmountFormatter()
+    ) {
         self.summary = summary
+        self.timeTolerance = timeTolerance
         self.amounts = amounts
+    }
+
+    /// Подпись под заголовком: по какому правилу считали.
+    ///
+    /// Окно допуска теперь выбирает человек, и сводка без него — это цифры
+    /// без правила, по которому они получены.
+    public var toleranceText: String {
+        "Окно допуска: \(ToleranceOption.shortTitle(for: timeTolerance))"
     }
 
     /// Крупные цифры в порядке чтения.

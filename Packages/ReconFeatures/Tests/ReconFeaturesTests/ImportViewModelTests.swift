@@ -248,4 +248,56 @@ struct ImportViewModelTests {
         #expect(model.issues.isEmpty)
         #expect(model.state == .ready)
     }
+
+    // MARK: Окно допуска
+
+    @Test("По умолчанию окно допуска — пять минут из спецификации")
+    func defaultTolerance() {
+        let model = Fixtures.readyModel(
+            engine: FakeEngine(result: SampleData.result),
+            source: StubTransactionSource()
+        )
+        #expect(model.timeTolerance == 300)
+    }
+
+    @Test("Выбранное окно допуска доходит до движка")
+    func toleranceReachesEngine() async {
+        let box = RecordingEngine.Box()
+        let model = Fixtures.readyModel(
+            engine: RecordingEngine(box: box, result: SampleData.result),
+            source: StubTransactionSource()
+        )
+        model.setTolerance(900)
+        await model.reconcile()
+        #expect(box.options?.timeTolerance == 900)
+    }
+
+    @Test("Смена окна обесценивает прошлый результат — как и смена файла")
+    func changingToleranceDropsResult() async {
+        let model = Fixtures.readyModel(
+            engine: FakeEngine(result: SampleData.result),
+            source: StubTransactionSource()
+        )
+        await model.reconcile()
+        #expect(model.result != nil)
+
+        // Сводка, посчитанная по другому окну, рядом с новым значением
+        // на экране — прямой способ соврать.
+        model.setTolerance(0)
+        #expect(model.result == nil)
+        #expect(model.state == .ready)
+        #expect(model.timeTolerance == 0)
+    }
+
+    @Test("Повторный выбор того же окна результат не сбрасывает")
+    func sameToleranceKeepsResult() async {
+        let model = Fixtures.readyModel(
+            engine: FakeEngine(result: SampleData.result),
+            source: StubTransactionSource()
+        )
+        await model.reconcile()
+        model.setTolerance(300)
+        #expect(model.result != nil)
+        #expect(model.state == .finished)
+    }
 }

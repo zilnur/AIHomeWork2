@@ -21,6 +21,7 @@ public struct ImportView: View {
                 header
                 slot(for: .gateway)
                 slot(for: .bank)
+                toleranceArea
                 actionArea
                 if let message = model.state.failureMessage {
                     FailureBanner(message: message)
@@ -97,6 +98,42 @@ public struct ImportView: View {
             }
             .buttonStyle(.bordered)
             .disabled(model.state.isBusy)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// Выбранное окно как связка для `Picker`.
+    ///
+    /// Вынесено из тела `Picker` отдельным свойством с явным типом: внутри
+    /// `ViewBuilder` то же выражение не укладывалось в тайм-аут вывода типов,
+    /// и сборка падала не в этом файле, а каскадом по всему модулю.
+    private var toleranceBinding: Binding<ToleranceOption> {
+        Binding(
+            get: { ToleranceOption(rawValue: self.model.timeTolerance) ?? .default },
+            set: { self.model.setTolerance($0.rawValue) }
+        )
+    }
+
+    /// Окно допуска для второго шага сопоставления.
+    ///
+    /// Стоит до кнопки «Сверить», а не после результата: правило, по которому
+    /// считали, человек должен выбрать осознанно, а не обнаружить постфактум.
+    private var toleranceArea: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker("Окно допуска", selection: toleranceBinding) {
+                ForEach(ToleranceOption.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .pickerStyle(.menu)
+            .disabled(model.state.isBusy)
+
+            Text("На сколько могут расходиться даты, чтобы операции с одинаковой "
+                 + "суммой считались одной. По идентификатору пара находится всегда.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

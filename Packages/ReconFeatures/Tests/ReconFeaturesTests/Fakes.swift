@@ -55,6 +55,40 @@ struct FakeEngine: ReconciliationEngine {
     }
 }
 
+/// Движок, запоминающий настройки, с которыми его позвали.
+///
+/// Нужен затем, что «окно допуска выбрано на экране» и «окно допуска дошло
+/// до движка» — разные утверждения, и второе проверяется только так.
+/// Разбор уходит в отдельную задачу, поэтому запись под замком.
+struct RecordingEngine: ReconciliationEngine {
+    final class Box: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: ReconciliationOptions?
+
+        var options: ReconciliationOptions? {
+            lock.lock(); defer { lock.unlock() }
+            return value
+        }
+
+        func record(_ options: ReconciliationOptions) {
+            lock.lock(); defer { lock.unlock() }
+            value = options
+        }
+    }
+
+    let box: Box
+    let result: ReconciliationResult
+
+    func reconcile(
+        gateway: [Transaction],
+        bank: [Transaction],
+        options: ReconciliationOptions
+    ) throws -> ReconciliationResult {
+        box.record(options)
+        return result
+    }
+}
+
 /// Движок, который срывается.
 struct ThrowingEngine: ReconciliationEngine {
     let error: any Error

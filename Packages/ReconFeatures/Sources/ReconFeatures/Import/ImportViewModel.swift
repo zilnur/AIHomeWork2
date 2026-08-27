@@ -18,6 +18,12 @@ public final class ImportViewModel {
     public private(set) var issues: [SideIssues] = []
     /// Результат последней успешной сверки.
     public private(set) var result: ReconciliationResult?
+    /// Окно допуска по времени, с которым пойдёт следующая сверка.
+    ///
+    /// Наружу — потому что его показывают и на экране импорта, и в сводке,
+    /// и в отчёте: цифры сверки без правила, по которому они получены,
+    /// значат меньше, чем кажется.
+    public private(set) var timeTolerance: TimeInterval
 
     // MARK: Зависимости
 
@@ -31,7 +37,6 @@ public final class ImportViewModel {
     private let engine: any ReconciliationEngine
     private let source: any TransactionSource
     private let loader: any FileDataLoading
-    private let options: ReconciliationOptions
 
     /// Зависимости обязательны и умолчаний не имеют.
     ///
@@ -47,7 +52,7 @@ public final class ImportViewModel {
         self.engine = engine
         self.source = source
         self.loader = loader
-        self.options = options
+        self.timeTolerance = options.timeTolerance
     }
 
     /// Модель на заглушках — для SwiftUI-превью и ручного прогона до слияния веток.
@@ -88,6 +93,18 @@ public final class ImportViewModel {
         case .gateway: gatewayFile = nil
         case .bank: bankFile = nil
         }
+        invalidateResult()
+    }
+
+    /// Сменить окно допуска.
+    ///
+    /// Обесценивает прошлый результат ровно так же, как смена файла: сводка,
+    /// посчитанная по другому окну, рядом с новым значением на экране —
+    /// прямой способ соврать. Повторный выбор того же значения результат
+    /// не трогает, иначе экран сбрасывался бы от касания меню.
+    public func setTolerance(_ interval: TimeInterval) {
+        guard interval != timeTolerance else { return }
+        timeTolerance = interval
         invalidateResult()
     }
 
@@ -138,7 +155,7 @@ public final class ImportViewModel {
         let generation = selectionGeneration
         let source = self.source
         let engine = self.engine
-        let options = self.options
+        let options = ReconciliationOptions(timeTolerance: timeTolerance)
 
         do {
             // Разбор и сверка уходят с главного потока: на большой выписке

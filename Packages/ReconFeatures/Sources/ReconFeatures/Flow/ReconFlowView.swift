@@ -27,7 +27,10 @@ public struct ReconFlowView: View {
             switch route {
             case .summary:
                 SummaryView(
-                    model: SummaryViewModel(summary: result.summary),
+                    model: SummaryViewModel(
+                        summary: result.summary,
+                        timeTolerance: importModel.timeTolerance
+                    ),
                     hasDiscrepancies: !result.discrepancies.isEmpty,
                     onShowDiscrepancies: { path.append(.discrepancies) },
                     onExport: { path.append(.export) }
@@ -41,7 +44,11 @@ public struct ReconFlowView: View {
                 DiscrepancyDetailView(model: DiscrepancyDetailViewModel(discrepancy: discrepancy))
             case .export:
                 ExportView(
-                    model: ExportViewModel(result: result, issues: importModel.issues)
+                    model: ExportViewModel(
+                        result: result,
+                        issues: importModel.issues,
+                        timeTolerance: importModel.timeTolerance
+                    )
                 )
             }
         } else {

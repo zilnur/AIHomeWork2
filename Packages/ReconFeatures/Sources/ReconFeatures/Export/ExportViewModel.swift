@@ -11,6 +11,8 @@ public struct ExportViewModel: Sendable {
     /// Момент формирования фиксируется при создании модели, а не при каждом
     /// обращении: иначе текст на экране и текст в файле разошлись бы.
     public let generatedAt: Date
+    /// Окно допуска, с которым получен результат.
+    public let timeTolerance: TimeInterval
     /// Текст отчёта в Markdown.
     public let text: String
 
@@ -20,13 +22,20 @@ public struct ExportViewModel: Sendable {
         result: ReconciliationResult,
         issues: [SideIssues] = [],
         generatedAt: Date = Date(),
+        timeTolerance: TimeInterval = ToleranceOption.default.rawValue,
         report: MarkdownReport = MarkdownReport()
     ) {
         self.result = result
         self.issues = issues
         self.generatedAt = generatedAt
+        self.timeTolerance = timeTolerance
         self.report = report
-        self.text = report.text(for: result, issues: issues, generatedAt: generatedAt)
+        self.text = report.text(
+            for: result,
+            issues: issues,
+            generatedAt: generatedAt,
+            timeTolerance: timeTolerance
+        )
     }
 
     public var fileName: String { report.fileName(generatedAt: generatedAt) }

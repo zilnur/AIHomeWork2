@@ -24,8 +24,13 @@ public struct SummaryView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(model.headline)
-                    .font(.title.weight(.semibold))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(model.headline)
+                        .font(.title.weight(.semibold))
+                    Text(model.toleranceText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
 
                 metrics
 
@@ -60,13 +65,22 @@ public struct SummaryView: View {
         .navigationTitle("Сводка")
     }
 
+    /// Крупные цифры сводки.
+    ///
+    /// Кегль задан текстовым стилем, а не числом: `.system(size: 34)` не
+    /// реагирует на Dynamic Type, и человек с крупным системным шрифтом
+    /// получал главные цифры экрана прежним мелким кеглем. По той же причине
+    /// колонки адаптивные, а не две жёстких — на крупном шрифте две колонки
+    /// схлопывают число в многоточие.
     private var metrics: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
             ForEach(model.metrics) { metric in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(metric.value)
-                        .font(.system(size: 34, weight: .semibold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                         .monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
                     Text(metric.title)
                         .font(.caption)
                         .foregroundStyle(.secondary)

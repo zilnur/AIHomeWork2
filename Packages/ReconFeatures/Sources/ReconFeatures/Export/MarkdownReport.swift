@@ -21,17 +21,21 @@ public struct MarkdownReport: Sendable {
     ///   - issues: строки, которые разобрать не удалось.
     ///   - generatedAt: момент формирования отчёта; параметр, а не `Date()`,
     ///     чтобы отчёт был воспроизводим в тесте.
+    ///   - timeTolerance: окно допуска, с которым считали. Без него отчёт
+    ///     показывает цифры, не называя правила, по которому они получены,
+    ///     а правило теперь выбирает человек.
     public func text(
         for result: ReconciliationResult,
         issues: [SideIssues] = [],
-        generatedAt: Date
+        generatedAt: Date,
+        timeTolerance: TimeInterval = ToleranceOption.default.rawValue
     ) -> String {
         var lines: [String] = []
         lines.append("# Отчёт о сверке")
         lines.append("")
         lines.append("Сформирован: \(moments.detailedString(for: generatedAt))")
         lines.append("")
-        lines.append(contentsOf: summarySection(result.summary))
+        lines.append(contentsOf: summarySection(result.summary, timeTolerance: timeTolerance))
         lines.append(contentsOf: deltaSection(result.summary))
         lines.append(contentsOf: kindsSection(result.summary))
         lines.append(contentsOf: discrepanciesSection(result.discrepancies))
@@ -50,7 +54,10 @@ public struct MarkdownReport: Sendable {
 
     // MARK: Разделы
 
-    private func summarySection(_ summary: ReconciliationSummary) -> [String] {
+    private func summarySection(
+        _ summary: ReconciliationSummary,
+        timeTolerance: TimeInterval
+    ) -> [String] {
         [
             "## Сводка",
             "",
@@ -60,6 +67,7 @@ public struct MarkdownReport: Sendable {
             "| Операций у банка | \(summary.bankCount) |",
             "| Сопоставлено пар | \(summary.matchedCount) |",
             "| Расхождений | \(summary.totalDiscrepancies) |",
+            "| Окно допуска | \(ToleranceOption.shortTitle(for: timeTolerance)) |",
             ""
         ]
     }
