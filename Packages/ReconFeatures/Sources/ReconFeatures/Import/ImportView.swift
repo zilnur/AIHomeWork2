@@ -1,0 +1,207 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import ReconDomain
+
+/// Экран импорта: два слота, кнопка «Сверить», ошибки разбора.
+@MainActor
+public struct ImportView: View {
+    private let model: ImportViewModel
+    private let onFinished: () -> Void
+
+    @State private var pickingSide: Side?
+
+    public init(model: ImportViewModel, onFinished: @escaping () -> Void) {
+        self.model = model
+        self.onFinished = onFinished
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                slot(for: .gateway)
+                slot(for: .bank)
+                actionArea
+                if let message = model.state.failureMessage {
+                    FailureBanner(message: message)
+                }
+                if model.hasIssues {
+                    IssuesSection(groups: model.issues, total: model.issueCount)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .navigationTitle("Сверка")
+        .fileImporter(
+            isPresented: Binding(
+                get: { pickingSide != nil },
+                set: { if !$0 { pickingSide = nil } }
+            ),
+            allowedContentTypes: [.commaSeparatedText, .plainText, .text],
+            allowsMultipleSelection: false
+        ) { outcome in
+            let side = pickingSide
+            pickingSide = nil
+            guard let side else { return }
+            switch outcome {
+            case let .success(urls):
+                if let url = urls.first { model.select(url: url, for: side) }
+            case .failure:
+                break
+            }
+        }
+    }
+
+    // MARK: Части экрана
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Выберите два файла")
+                .font(.title2.weight(.semibold))
+            Text("Выгрузка платёжного шлюза и банковская выписка в формате CSV.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func slot(for side: Side) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(side.title)
+                .font(.headline)
+            if let file = model.file(for: side) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "doc.text")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(file.name)
+                            .font(.body)
+                        Text(byteText(file.byteCount))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Button("Убрать") { model.clear(side) }
+                        .buttonStyle(.borderless)
+                }
+            } else {
+                Text("Файл не выбран")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+            Button(model.file(for: side) == nil ? "Выбрать файл" : "Заменить файл") {
+                pickingSide = side
+            }
+            .buttonStyle(.bordered)
+            .disabled(model.state.isBusy)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    @ViewBuilder
+    private var actionArea: some View {
+        if model.state.isBusy {
+            HStack(spacing: 12) {
+                ProgressView()
+                Text("Идёт сверка…")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Button {
+                Task {
+                    await model.reconcile()
+                    if model.result != nil { onFinished() }
+                }
+            } label: {
+                Text("Сверить")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!model.canReconcile)
+        }
+    }
+
+    private func byteText(_ count: Int) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useKB, .useMB]
+        formatter.countStyle = .file
+        return formatter.string(fromByteCount: Int64(count))
+    }
+}
+
+/// Красная плашка с текстом ошибки.
+struct FailureBanner: View {
+    let message: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+            Text(message)
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(14)
+        .background(Color.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// Список строк, которые разобрать не удалось.
+///
+/// Показывается и когда сверка прошла: битая строка не роняет импорт,
+/// но человек должен увидеть, что часть данных не учтена.
+struct IssuesSection: View {
+    let groups: [SideIssues]
+    let total: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Не удалось разобрать строк: \(total)")
+                .font(.headline)
+            Text("Эти строки в сверку не попали. Остальные разобраны.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(group.title)
+                        .font(.subheadline.weight(.semibold))
+                    ForEach(group.issues, id: \.self) { issue in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Строка \(issue.line): \(issue.reason)")
+                                .font(.callout)
+                            Text(issue.raw)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+            }
+        }
+    }
+}
+
+#Preview("Файлы не выбраны") {
+    NavigationStack {
+        ImportView(
+            model: ImportViewModel(
+                engine: StubReconciliationEngine(),
+                source: StubTransactionSource(),
+                loader: PreviewFileLoader()
+            ),
+            onFinished: {}
+        )
+    }
+}
+
+#Preview("Оба файла выбраны") {
+    NavigationStack {
+        ImportView(model: .preview(), onFinished: {})
+    }
+}
