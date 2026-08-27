@@ -115,6 +115,54 @@ struct DiscrepancyListViewModelTests {
         #expect(withDot.visible.map(\.externalId) == withComma.visible.map(\.externalId))
     }
 
+    @Test("Сумма с разделителем разрядов находится в том виде, в каком показана")
+    func searchByGroupedAmount() {
+        // На экране «1 234,56 USD», и разделитель разрядов там — неразрывный
+        // пробел (AmountFormatter). Человек перенабирает строку с клавиатуры
+        // обычным пробелом и обязан найти ту же операцию. Нашёл ревьюер:
+        // раньше находилась только «сырая» форма без разделителя.
+        let gateway = Fixtures.transaction(id: "TX-2001", amount: "1234.56", side: .gateway)
+        let discrepancy = Discrepancy(kind: .missingInBank, gateway: gateway)
+        for query in ["1 234,56", "1 234.56", "1\u{00A0}234,56", "1234,56", "1234.56", "1234"] {
+            let view = model([discrepancy])
+            view.searchQuery = query
+            #expect(view.visible.count == 1, "запрос «\(query)» не нашёл операцию")
+        }
+    }
+
+    @Test("Сумма с точкой как разделителем разрядов тоже находится")
+    func searchByDotGroupedAmount() {
+        // «1.234,56» — запись, которой приложение не показывает, но человек
+        // может принести её из чужой выгрузки.
+        let gateway = Fixtures.transaction(id: "TX-2001", amount: "1234.56", side: .gateway)
+        let view = model([Discrepancy(kind: .missingInBank, gateway: gateway)])
+        view.searchQuery = "1.234,56"
+        #expect(view.visible.count == 1)
+    }
+
+    @Test("Поиск по сумме вместе с валютой — как строка на экране целиком")
+    func searchByAmountWithCurrency() {
+        let gateway = Fixtures.transaction(id: "TX-2001", amount: "1234.56", side: .gateway)
+        let view = model([Discrepancy(kind: .missingInBank, gateway: gateway)])
+        view.searchQuery = "1 234,56 USD"
+        #expect(view.visible.count == 1)
+    }
+
+    @Test("Значок пустого состояния не врёт: галочка только там, где сошлось")
+    func emptySymbolTellsTheTruth() {
+        let clean = model([])
+        #expect(clean.emptySymbol == "checkmark.circle")
+
+        let searched = model(SampleData.result.discrepancies)
+        searched.searchQuery = "TX-9999"
+        #expect(searched.emptySymbol != "checkmark.circle")
+
+        let filtered = model(SampleData.result.discrepancies)
+        filtered.selectedKind = .duplicate
+        #expect(filtered.emptySymbol != "checkmark.circle")
+        #expect(filtered.emptySymbol != searched.emptySymbol)
+    }
+
     @Test("Пустой запрос и запрос из пробелов ничего не отрезают")
     func blankQueryShowsEverything() {
         let view = model(SampleData.result.discrepancies)

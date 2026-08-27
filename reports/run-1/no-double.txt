@@ -1,0 +1,21 @@
+OK: явных Double/Float в исходниках нет
+
+К сведению: TimeInterval (= Double) используется во времени, не в суммах —
+  Packages/ReconDomain/Sources/ReconDomain/Reconciler.swift:220:        let distance: TimeInterval
+  Packages/ReconDomain/Sources/ReconDomain/Reconciler.swift:296:        tolerance: TimeInterval
+  Packages/ReconDomain/Sources/ReconDomain/Reconciler.swift:501:    static func humanDuration(_ interval: TimeInterval) -> String {
+  Packages/ReconDomain/Sources/ReconDomain/ReconciliationEngine.swift:10:    case invalidTolerance(TimeInterval)
+  Packages/ReconDomain/Sources/ReconDomain/ReconciliationEngine.swift:18:    public var timeTolerance: TimeInterval
+  Packages/ReconDomain/Sources/ReconDomain/ReconciliationEngine.swift:20:    public init(timeTolerance: TimeInterval = 300) {
+  Packages/ReconFeatures/Sources/ReconFeatures/Export/MarkdownReport.swift:31:        timeTolerance: TimeInterval = ToleranceOption.default.rawValue
+  Packages/ReconFeatures/Sources/ReconFeatures/Export/MarkdownReport.swift:59:        timeTolerance: TimeInterval
+  Packages/ReconFeatures/Sources/ReconFeatures/Export/ExportViewModel.swift:15:    public let timeTolerance: TimeInterval
+  Packages/ReconFeatures/Sources/ReconFeatures/Export/ExportViewModel.swift:25:        timeTolerance: TimeInterval = ToleranceOption.default.rawValue,
+  Packages/ReconFeatures/Sources/ReconFeatures/Import/ToleranceOption.swift:14:public enum ToleranceOption: TimeInterval, CaseIterable, Identifiable, Sendable {
+  Packages/ReconFeatures/Sources/ReconFeatures/Import/ToleranceOption.swift:21:    public var id: TimeInterval { rawValue }
+  Packages/ReconFeatures/Sources/ReconFeatures/Import/ToleranceOption.swift:52:    public static func shortTitle(for interval: TimeInterval) -> String {
+  Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportViewModel.swift:26:    public private(set) var timeTolerance: TimeInterval
+  Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportViewModel.swift:105:    public func setTolerance(_ interval: TimeInterval) {
+  Packages/ReconFeatures/Sources/ReconFeatures/Summary/SummaryViewModel.swift:10:    public let timeTolerance: TimeInterval
+  Packages/ReconFeatures/Sources/ReconFeatures/Summary/SummaryViewModel.swift:15:        timeTolerance: TimeInterval = ToleranceOption.default.rawValue,
+  Это допустимо. Важно, что оно видно: суммы по-прежнему только Decimal.

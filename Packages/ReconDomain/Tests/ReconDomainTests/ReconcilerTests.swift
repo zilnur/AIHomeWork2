@@ -731,3 +731,63 @@ struct ReconcilerNoteTests {
         #expect(result.discrepancies.first?.note == "Даты различаются: меньше секунды")
     }
 }
+
+// MARK: - Объём
+
+@Suite("Reconciler — объём")
+struct ReconcilerScaleTests {
+
+    private let engine = Reconciler()
+
+    /// Фолбэк не должен становиться квадратичным.
+    ///
+    /// Тест живёт в **основном** прогоне намеренно. Он родился в сюите
+    /// агента-ломателя, и там же чуть не остался — а она выключена без
+    /// `RECON_BREAKER=1`, то есть единственная защита главной правки домена
+    /// показывалась в логах прогона как `skipped`. Вернуть в цикл разбора
+    /// кучи линейный поиск можно было бы при полностью зелёном `swift test`.
+    /// Нашёл независимый ревьюер.
+    ///
+    /// Шаг между операциями — 10 с, сдвиг банка — 1 с. Так у каждой записи
+    /// шлюза ровно один ближайший кандидат (1 с против 9 с до соседнего),
+    /// и ничьих по расстоянию нет. Первая версия теста ставила шаг 0.01 с
+    /// и сдвиг 0.005 с — там каждая запись оказывалась равноудалена от двух
+    /// банковских, жадный разбор упирался в ничью, и одна пара из 40 000
+    /// не сходилась. Замеру это не мешало, но проверка «сошлись все пары»
+    /// проверяла тогда везение, а не движок.
+    ///
+    /// Замер на этой машине: 27,2 с до правки, 0,7 с после. Порог взят
+    /// с большим запасом — он ловит возврат квадратичности, а не следит
+    /// за долями секунды: настенное время зависит от загрузки машины.
+    @Test("40 000 операций с одной суммой — извлечение из кучи не линейное",
+          .timeLimit(.minutes(1)))
+    func heapLookupIsNotLinear() throws {
+        let count = 40_000
+        let base = at("10:00")
+        let amount = try Money(amountString: "100.00", currency: "USD")
+        let gateway = (0..<count).map {
+            Transaction(
+                externalId: "G-\($0)",
+                amount: amount,
+                date: base.addingTimeInterval(Double($0) * 10),
+                side: .gateway
+            )
+        }
+        let bank = (0..<count).map {
+            Transaction(
+                externalId: "B-\($0)",
+                amount: amount,
+                date: base.addingTimeInterval(Double($0) * 10 + 1),
+                side: .bank
+            )
+        }
+
+        let started = Date()
+        let result = try engine.reconcile(gateway: gateway, bank: bank)
+        let elapsed = Date().timeIntervalSince(started)
+
+        // Все пары обязаны сойтись — иначе замеряли бы не то.
+        #expect(result.summary.matchedCount == count)
+        #expect(elapsed < 5, "сверка 40000×40000 заняла \(String(format: "%.1f", elapsed)) с")
+    }
+}

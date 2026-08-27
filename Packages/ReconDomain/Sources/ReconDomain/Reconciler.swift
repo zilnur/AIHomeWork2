@@ -351,6 +351,21 @@ private extension Reconciler {
             var usedGateway = Set<Int>()
             while let item = heap.pop() {
                 guard !usedGateway.contains(item.gateway) else { continue }
+                // Позиция приходит из `nextCandidate` и обязана указывать
+                // на ту же запись, что и `item.bank`. Раньше её вычисляли
+                // здесь же и разойтись она не могла; теперь это неявный
+                // инвариант, и цена его нарушения — не неверный ответ,
+                // а **вечный цикл**: `taken[position]` относился бы к чужой
+                // записи, кандидат возвращался бы в кучу снова и снова.
+                //
+                // Проверка стоит O(1) и превращает зависание в громкий
+                // отказ с понятной причиной. Правило проекта — «ошибка,
+                // а не молчаливое поведение», а спиннер, который никогда
+                // не кончится, молчаливее некуда. Нашёл независимый ревьюер.
+                precondition(
+                    banks.indices.contains(item.position) && banks[item.position] == item.bank,
+                    "кандидат рассинхронизирован с корзиной: позиция \(item.position)"
+                )
                 guard !taken[item.position] else {
                     // Кандидата забрали — выдаём этой записи следующего.
                     if let next = nextCandidate(for: item.gateway) { heap.push(next) }

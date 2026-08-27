@@ -45,16 +45,41 @@ public enum ToleranceOption: TimeInterval, CaseIterable, Identifiable, Sendable 
     }
 
     /// Подпись для произвольного окна — на случай, если значение пришло
-    /// не из этого набора (например, из настроек сборки).
+    /// не из этого набора (`ReconciliationOptions` принимает любой
+    /// неотрицательный интервал, например из настроек сборки).
     ///
     /// Своего варианта в наборе может не найтись, и врать про «5 мин»
     /// в этом случае нельзя: показываем то, что есть на самом деле.
+    ///
+    /// Значение, которое движок отвергнет (отрицательное, `inf`, `nan`),
+    /// называется прямо. Раньше здесь получались «-60.0 с» и «nan с»:
+    /// подпись строится раньше, чем движок проверяет вход. Нашёл ревьюер.
     public static func shortTitle(for interval: TimeInterval) -> String {
         if let option = ToleranceOption(rawValue: interval) { return option.shortTitle }
-        guard let seconds = Int(exactly: interval.rounded()), seconds > 0 else {
-            return "\(interval) с"
-        }
+        guard interval.isFinite, interval >= 0,
+              let seconds = Int(exactly: interval.rounded()), seconds > 0
+        else { return "значение не годится" }
         if seconds % 60 == 0 { return "\(seconds / 60) мин" }
         return "\(seconds) с"
+    }
+
+    /// Полная подпись для пункта меню.
+    public static func title(for interval: TimeInterval) -> String {
+        ToleranceOption(rawValue: interval)?.title ?? shortTitle(for: interval)
+    }
+
+    /// Значения для выбора на экране, включая текущее.
+    ///
+    /// Если окно задано мимо набора, оно всё равно должно быть в списке
+    /// и быть выбранным. Иначе экран импорта показывал бы значение
+    /// по умолчанию, а сводка и отчёт — настоящее: два места расходятся
+    /// ровно в том, ради чего выбор окна и вводился. Нашёл ревьюер.
+    ///
+    /// Значение, которое движок всё равно отвергнет, в список не попадает:
+    /// предлагать заведомо нерабочий пункт хуже, чем не предлагать.
+    public static func choices(including current: TimeInterval) -> [TimeInterval] {
+        let base = allCases.map(\.rawValue)
+        guard current.isFinite, current >= 0, !base.contains(current) else { return base }
+        return (base + [current]).sorted()
     }
 }

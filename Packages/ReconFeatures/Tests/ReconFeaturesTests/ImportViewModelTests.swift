@@ -289,6 +289,39 @@ struct ImportViewModelTests {
         #expect(model.timeTolerance == 0)
     }
 
+    @Test("Окно нельзя сменить посреди сверки — иначе экран врёт, что свободен")
+    func toleranceIsLockedWhileBusy() async {
+        // Нашёл ревьюер: setTolerance звал invalidateResult, тот ставил
+        // state = .ready — индикатор гас, кнопка «Сверить» оживала, а работа
+        // продолжалась в Task.detached. Держалось это только на .disabled
+        // у Picker, то есть инвариант жил в вёрстке, а не в модели.
+        let gate = DispatchSemaphore(value: 0)
+        let model = Fixtures.readyModel(
+            engine: FakeEngine(result: SampleData.result),
+            source: GatedSource(gate: gate)
+        )
+        let task = Task { await model.reconcile() }
+
+        var attempts = 0
+        while model.state != .reconciling && attempts < 5_000 {
+            await Task.yield()
+            attempts += 1
+        }
+        #expect(model.state == .reconciling)
+
+        model.setTolerance(1800)
+        #expect(model.state == .reconciling, "экран объявил себя свободным посреди сверки")
+        #expect(model.state.isBusy)
+        #expect(model.canReconcile == false)
+        #expect(model.timeTolerance == 300, "окно сменилось, а сверка идёт по старому")
+
+        gate.signal()
+        await task.value
+        #expect(model.state == .finished)
+        // Сверка досчиталась по тому окну, которое было выбрано на старте.
+        #expect(model.result != nil)
+    }
+
     @Test("Повторный выбор того же окна результат не сбрасывает")
     func sameToleranceKeepsResult() async {
         let model = Fixtures.readyModel(

@@ -1,0 +1,194 @@
+[0/1] Planning build
+Building for debugging...
+[0/2] Write swift-version--58304C5D6DBC2206.txt
+Build complete! (0.12s)
+Test Suite 'All tests' started at 2026-08-27 14:52:29.171.
+Test Suite 'All tests' passed at 2026-08-27 14:52:29.172.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀙟  Suite "Breaker · фаззинг инвариантов" skipped.
+􀟈  Suite "Reconciler — фолбэк по сумме и дате" started.
+􀟈  Suite "Money — денежная арифметика" started.
+􀙟  Suite "Breaker · окно допуска" skipped.
+􀟈  Suite "Reconciler — отсутствующие операции" started.
+􀙟  Suite "Breaker · деньги на границах Decimal" skipped.
+􀟈  Suite "Reconciler — сопоставление по идентификатору" started.
+􀟈  Suite "Reconciler — ни одна операция не исчезает из отчёта" started.
+􀙟  Suite "Breaker · объём" skipped.
+􀟈  Suite "Reconciler — пояснения к расхождениям" started.
+􀙟  Suite "Breaker · ничего не теряется" skipped.
+􀙟  Suite "Breaker · фолбэк без следа" skipped.
+􀙟  Suite "Breaker · валюта" skipped.
+􀟈  Suite "Reconciler — эталон EXPECTED.md" started.
+􀙟  Suite "Breaker · экстремальные даты" skipped.
+􀟈  Suite "Reconciler — поведение, не описанное в SPEC" started.
+􀟈  Suite "Reconciler — денежная дельта" started.
+􀟈  Suite "Reconciler — дубли" started.
+􀙟  Test "Одна операция не попадает больше чем в одно расхождение пары" skipped.
+􀙟  Test "Дельта валюты равна разнице сумм этой валюты с двух сторон" skipped.
+􀟈  Test "Ровно на границе окна (300 с) — пара ещё находится" started.
+􀟈  Test "Окно допуска настраивается" started.
+􀟈  Test "На секунду дальше границы — пара уже не находится" started.
+􀙟  Test "Совпавшая по всем полям пара не превращается в расхождение" skipped.
+􀙟  Test "Сводка сходится с самим списком расхождений" skipped.
+􀟈  Test "Фолбэк не сводит разные валюты" started.
+􀟈  Test "Когда за одну запись банка спорят две записи шлюза, побеждает ближайшая по времени" started.
+􀟈  Test "Разные записи одной суммы: совпадение по сумме названо, а не скрыто" started.
+􀟈  Test "Фолбэк работает и на отрицательных суммах" started.
+􀙟  Test "NaN как окно допуска — ошибка, а не тихо выключенный фолбэк" skipped.
+􀟈  Test "Разные идентификаторы, совпали сумма и валюта, дата в пределах окна — пара найдена" started.
+􀟈  Test "Одинаковая сумма в разных валютах — не равна" started.
+􀟈  Test "Упорядочивание разных валют — ошибка" started.
+􀙟  Test "Бесконечное окно допуска — ошибка" skipped.
+􀙟  Test "Отрицательное окно допуска — ошибка" skipped.
+􀟈  Test "Пробелы по краям обрезаются" started.
+􀟈  Test "Вычитание разных валют — ошибка" started.
+􀟈  Test "Из нескольких кандидатов берётся ближайший по времени, остальные остаются одни" started.
+􀟈  Test "Сравнение равных сумм даёт orderedSame" started.
+􀟈  Test "Две пустые стороны — пустой результат, а не падение" started.
+􀟈  Test "Код валюты приводится к верхнему регистру" started.
+􀟈  Test "Ноль, минус и модуль" started.
+􀟈  Test "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test "Фолбэк не сводит суммы, различающиеся на копейку" started.
+􀟈  Test "Корректные суммы разбираются" started.
+􀟈  Test "Операция шлюза без пары — missingInBank" started.
+􀙟  Test "Суммы за пределом точности не разбираются, а не «сходятся» после округления" skipped.
+􀟈  Test "Копейки не теряются при вычитании" started.
+􀙟  Test "39 значащих цифр отвергаются, а не округляются молча" skipped.
+􀟈  Test "Операция банка без пары — missingInGateway" started.
+􀙟  Test "NaN не может попасть в Money — отвергается на входе" skipped.
+􀟈  Test "Сложение разных валют — ошибка, а не ноль" started.
+􀙟  Test "5000 одинаковых идентификаторов с разными суммами" skipped.
+􀟈  Test "Большая сумма не теряет точность" started.
+􀟈  Test "0.1 + 0.2 даёт ровно 0.3, без хвоста от Double" started.
+􀙟  Test "Суммы, которые различались бы только за пределом точности, не доходят до сверки" skipped.
+􀟈  Test "Пара, сведённая фолбэком, называет оба идентификатора" started.
+􀙟  Test "Переполнение при сложении даёт ошибку, а не молчаливый NaN" skipped.
+􀙟  Test "38 значащих цифр — предел, который держится точно" skipped.
+􀟈  Test "Точная копия называется missingInBank, а не растворяется в дубле" started.
+􀙟  Test "40 000 операций с одной суммой — извлечение из кучи не должно быть линейным" skipped.
+􀟈  Test "Копия дубля с другой суммой попадает в расхождения, а не пропадает" started.
+􀟈  Test "Сдвиг меньше секунды не описывается как «0 с»" started.
+􀟈  Test "Пара по идентификатору не пишет про сопоставление по сумме" started.
+􀙟  Test "Ничья по расстоянию: побеждает порядок строк, спецификация молчит" skipped.
+􀟈  Test "Разошлись суммы — amountMismatch" started.
+􀟈  Test "Копейка разницы не проглатывается" started.
+􀙟  Test "5000 несопоставленных операций с РАЗНЫМИ суммами — перебор всё равно квадратичный" skipped.
+􀙟  Test "Разные идентификаторы и одинаковая дата — пара без единого расхождения" skipped.
+􀟈  Test "Разошлись и суммы, и даты — одно расхождение, и это amountMismatch" started.
+􀙟  Test "Точная копия и чужая операция: копия исчезает, чужая всплывает как своя" skipped.
+􀟈  Test "Совпали суммы, разошлись даты — timeShift" started.
+􀟈  Test "Совпавшая по всем полям пара расхождением не является" started.
+􀟈  Test "Совпадение по идентификатору не ограничено окном допуска" started.
+􀙟  Test "5000 несопоставленных операций с одной суммой — фолбэк взрывается" skipped.
+􀙟  Test "Повторный прогон на тех же данных даёт неравный результат — UUID в значении" skipped.
+􀙟  Test "Сторона в Transaction проверяется: чужую запись не подсунуть" skipped.
+􀟈  Test "Одинаковое число в разных валютах — amountMismatch, а не совпадение" started.
+􀙟  Test "Ни одна операция не осталась одновременно вне пары и вне расхождения" skipped.
+􀟈  Test "Нулевые суммы с обеих сторон — не расхождение" started.
+􀙟  Test "Огромная дата роняет процесс на Int(interval)" skipped.
+􀙟  Test "Две одинаковые операции шлюза без пары дают одну строку missingInBank на 100, а дельту 200" skipped.
+􀟈  Test "Фолбэк жадный: цепочка кандидатов может оставить пару несопоставленной" started.
+􀟈  Test "Суммы в 11 знаков не теряют точность при вычитании" started.
+􀙟  Test "Пустой код валюты отвергается" skipped.
+􀙟  Test "distantPast против distantFuture — пара сводится, но описание врёт" skipped.
+􀟈  Test "Пустой externalId даёт ложный дубль, но обе операции остаются в отчёте" started.
+􀟈  Test "У неодинаковых копий дубля в пару идёт первая — порядок строк решает исход" started.
+􀟈  Test "Дельта считает все операции стороны, а не только расхождения" started.
+􀙟  Test "Валюта с пробелом — отдельная валюта, дельта разъезжается на две строки" skipped.
+􀟈  Test "Кандидаты фолбэка на равном расстоянии: побеждает первый по порядку строк" started.
+􀟈  Test "Дельта считается по каждой валюте отдельно и не смешивает их" started.
+􀟈  Test "Порядок расхождений детерминирован — по времени операции" started.
+􀟈  Test "Дельта совпадает с эталоном: 59.50 USD и 99.99 EUR" started.
+􀟈  Test "Сводка совпадает с эталоном" started.
+􀟈  Test "TX-1007 сопоставлен фолбэком с BNK-777" started.
+􀟈  Test "Класс расхождения по каждому ключу совпадает с эталоном" started.
+􀟈  Test case passing 1 argument input → "" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → " " to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "abc" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "1..2" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "1.2.3" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "." to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "-" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "+" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "1,5" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 1 argument input → "1 000" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 2 arguments input → "150.00", expected → "150.00" to "Корректные суммы разбираются" started.
+􀟈  Test case passing 1 argument input → "12abc" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test case passing 2 arguments input → "-42.50", expected → "-42.50" to "Корректные суммы разбираются" started.
+􀟈  Test case passing 1 argument input → "0x10" to "Мусор отвергается, а не разбирается наполовину" started.
+􀟈  Test "Дубль без пары в банке даёт и duplicate, и missingInBank" started.
+􀟈  Test case passing 2 arguments input → "+7", expected → "7" to "Корректные суммы разбираются" started.
+􀟈  Test "Три копии одного идентификатора — один дубль и две неназванные копии" started.
+􀟈  Test case passing 2 arguments input → "0", expected → "0" to "Корректные суммы разбираются" started.
+􀟈  Test "Дубль на стороне шлюза: лишняя копия становится missingInBank" started.
+􀟈  Test case passing 2 arguments input → "0.01", expected → "0.01" to "Корректные суммы разбираются" started.
+􀟈  Test "Дубли на обеих сторонах сразу — по расхождению на каждую сторону" started.
+􁁛  Test "Одинаковая сумма в разных валютах — не равна" passed after 0.006 seconds.
+􁁛  Test "Пробелы по краям обрезаются" passed after 0.006 seconds.
+􁁛  Test "Сравнение равных сумм даёт orderedSame" passed after 0.006 seconds.
+􁁛  Test "Упорядочивание разных валют — ошибка" passed after 0.006 seconds.
+􁁛  Test "Вычитание разных валют — ошибка" passed after 0.006 seconds.
+􁁛  Test "Код валюты приводится к верхнему регистру" passed after 0.006 seconds.
+􁁛  Test "Ноль, минус и модуль" passed after 0.006 seconds.
+􁁛  Test "Две пустые стороны — пустой результат, а не падение" passed after 0.006 seconds.
+􁁛  Test "Мусор отвергается, а не разбирается наполовину" with 12 test cases passed after 0.006 seconds.
+􁁛  Test "Копейки не теряются при вычитании" passed after 0.006 seconds.
+􁁛  Test "Корректные суммы разбираются" with 5 test cases passed after 0.006 seconds.
+􁁛  Test "Операция банка без пары — missingInGateway" passed after 0.006 seconds.
+􁁛  Test "Операция шлюза без пары — missingInBank" passed after 0.007 seconds.
+􁁛  Test "Сложение разных валют — ошибка, а не ноль" passed after 0.007 seconds.
+􁁛  Test "Большая сумма не теряет точность" passed after 0.007 seconds.
+􁁛  Test "0.1 + 0.2 даёт ровно 0.3, без хвоста от Double" passed after 0.007 seconds.
+􁁛  Test "Фолбэк не сводит суммы, различающиеся на копейку" passed after 0.008 seconds.
+􁁛  Test "Фолбэк не сводит разные валюты" passed after 0.008 seconds.
+􁁛  Test "Окно допуска настраивается" passed after 0.008 seconds.
+􁁛  Test "Разные записи одной суммы: совпадение по сумме названо, а не скрыто" passed after 0.008 seconds.
+􁁛  Test "Фолбэк работает и на отрицательных суммах" passed after 0.008 seconds.
+􁁛  Test "На секунду дальше границы — пара уже не находится" passed after 0.008 seconds.
+􁁛  Test "Разные идентификаторы, совпали сумма и валюта, дата в пределах окна — пара найдена" passed after 0.008 seconds.
+􁁛  Test "Ровно на границе окна (300 с) — пара ещё находится" passed after 0.008 seconds.
+􁁛  Test "Сдвиг меньше секунды не описывается как «0 с»" passed after 0.008 seconds.
+􁁛  Test "Из нескольких кандидатов берётся ближайший по времени, остальные остаются одни" passed after 0.008 seconds.
+􁁛  Test "Когда за одну запись банка спорят две записи шлюза, побеждает ближайшая по времени" passed after 0.008 seconds.
+􁁛  Test "Пара, сведённая фолбэком, называет оба идентификатора" passed after 0.008 seconds.
+􁁛  Test "Пара по идентификатору не пишет про сопоставление по сумме" passed after 0.008 seconds.
+􁁛  Test "Разошлись и суммы, и даты — одно расхождение, и это amountMismatch" passed after 0.008 seconds.
+􁁛  Test "Копейка разницы не проглатывается" passed after 0.008 seconds.
+􁁛  Test "Точная копия называется missingInBank, а не растворяется в дубле" passed after 0.008 seconds.
+􁁛  Test "Разошлись суммы — amountMismatch" passed after 0.008 seconds.
+􁁛  Test "Копия дубля с другой суммой попадает в расхождения, а не пропадает" passed after 0.008 seconds.
+􁁛  Test "Совпавшая по всем полям пара расхождением не является" passed after 0.008 seconds.
+􁁛  Test "Совпали суммы, разошлись даты — timeShift" passed after 0.008 seconds.
+􁁛  Test "Нулевые суммы с обеих сторон — не расхождение" passed after 0.008 seconds.
+􁁛  Test "Одинаковое число в разных валютах — amountMismatch, а не совпадение" passed after 0.008 seconds.
+􁁛  Test "Совпадение по идентификатору не ограничено окном допуска" passed after 0.008 seconds.
+􁁛  Test "Пустой externalId даёт ложный дубль, но обе операции остаются в отчёте" passed after 0.008 seconds.
+􁁛  Test "Суммы в 11 знаков не теряют точность при вычитании" passed after 0.008 seconds.
+􁁛  Test "У неодинаковых копий дубля в пару идёт первая — порядок строк решает исход" passed after 0.007 seconds.
+􁁛  Test "Кандидаты фолбэка на равном расстоянии: побеждает первый по порядку строк" passed after 0.007 seconds.
+􁁛  Test "Дельта считает все операции стороны, а не только расхождения" passed after 0.008 seconds.
+􁁛  Test "Фолбэк жадный: цепочка кандидатов может оставить пару несопоставленной" passed after 0.008 seconds.
+􁁛  Test "Дубль без пары в банке даёт и duplicate, и missingInBank" passed after 0.005 seconds.
+􁁛  Suite "Reconciler — фолбэк по сумме и дате" passed after 0.009 seconds.
+􁁛  Suite "Money — денежная арифметика" passed after 0.009 seconds.
+􁁛  Suite "Reconciler — отсутствующие операции" passed after 0.009 seconds.
+􁁛  Suite "Reconciler — пояснения к расхождениям" passed after 0.009 seconds.
+􁁛  Suite "Reconciler — ни одна операция не исчезает из отчёта" passed after 0.009 seconds.
+􁁛  Suite "Reconciler — поведение, не описанное в SPEC" passed after 0.009 seconds.
+􁁛  Suite "Reconciler — сопоставление по идентификатору" passed after 0.009 seconds.
+􁁛  Test "Дельта считается по каждой валюте отдельно и не смешивает их" passed after 0.008 seconds.
+􁁛  Suite "Reconciler — денежная дельта" passed after 0.009 seconds.
+􁁛  Test "Дубль на стороне шлюза: лишняя копия становится missingInBank" passed after 0.005 seconds.
+􁁛  Test "Три копии одного идентификатора — один дубль и две неназванные копии" passed after 0.006 seconds.
+􁁛  Test "Дубли на обеих сторонах сразу — по расхождению на каждую сторону" passed after 0.006 seconds.
+􁁛  Suite "Reconciler — дубли" passed after 0.010 seconds.
+􁁛  Test "Порядок расхождений детерминирован — по времени операции" passed after 0.010 seconds.
+􁁛  Test "Сводка совпадает с эталоном" passed after 0.010 seconds.
+􁁛  Test "Дельта совпадает с эталоном: 59.50 USD и 99.99 EUR" passed after 0.010 seconds.
+􁁛  Test "TX-1007 сопоставлен фолбэком с BNK-777" passed after 0.010 seconds.
+􁁛  Test "Класс расхождения по каждому ключу совпадает с эталоном" passed after 0.010 seconds.
+􁁛  Suite "Reconciler — эталон EXPECTED.md" passed after 0.012 seconds.
+􁁛  Test run with 83 tests in 18 suites passed after 0.012 seconds.

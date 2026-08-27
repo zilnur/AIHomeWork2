@@ -14,12 +14,17 @@ public final class DiscrepancyListViewModel {
 
     private let amounts: AmountFormatter
     private let moments: MomentFormatter
-    /// Строка поиска для каждого расхождения, собранная один раз.
+    /// Что искать в каждом расхождении, приведённое к каноническому виду
+    /// и разложенное по отдельным значениям.
     ///
     /// Считается в `init`, а не на каждое обращение к `visible`: иначе на
     /// каждый удар по клавише пересобирался бы весь список, включая
     /// форматирование сумм через `NumberFormatter`.
-    private let haystacks: [UUID: String]
+    ///
+    /// Значения хранятся списком, а не одной склеенной строкой: склейка
+    /// после снятия пробелов позволяла запросу совпасть на стыке двух
+    /// соседних значений — «конец идентификатора плюс начало суммы».
+    private let haystacks: [UUID: [String]]
 
     public init(
         discrepancies: [Discrepancy],
@@ -30,7 +35,7 @@ public final class DiscrepancyListViewModel {
         self.amounts = amounts
         self.moments = moments
         self.haystacks = Dictionary(
-            discrepancies.map { ($0.id, Self.haystack(for: $0, amounts: amounts)) },
+            discrepancies.map { ($0.id, Self.searchValues(for: $0, amounts: amounts)) },
             uniquingKeysWith: { first, _ in first }
         )
     }
@@ -43,8 +48,8 @@ public final class DiscrepancyListViewModel {
         }
         if let needles = Self.needles(from: searchQuery) {
             result = result.filter { discrepancy in
-                guard let haystack = haystacks[discrepancy.id] else { return false }
-                return needles.contains { haystack.contains($0) }
+                guard let values = haystacks[discrepancy.id] else { return false }
+                return values.contains { value in needles.contains { value.contains($0) } }
             }
         }
         return result
@@ -132,28 +137,51 @@ public final class DiscrepancyListViewModel {
     /// поле (см. `Transaction.description`), в него пишет посторонний
     /// человек, и оно может быть сколь угодно длинным. Поиск по нему сделал
     /// бы совпадением почти любой запрос.
-    private static func haystack(for discrepancy: Discrepancy, amounts: AmountFormatter) -> String {
-        var parts: [String] = []
+    private static func searchValues(
+        for discrepancy: Discrepancy,
+        amounts: AmountFormatter
+    ) -> [String] {
+        var values: [String] = []
         for transaction in [discrepancy.gateway, discrepancy.bank].compactMap({ $0 }) {
-            parts.append(transaction.externalId)
-            parts.append(amounts.string(for: transaction.amount))
-            parts.append("\(transaction.amount.amount)")
-            parts.append(transaction.amount.currency)
+            values.append(canonical(transaction.externalId))
+            values.append(canonical(amounts.string(for: transaction.amount)))
+            values.append(canonical("\(transaction.amount.amount)"))
+            values.append(canonical(transaction.amount.currency))
         }
-        return parts.joined(separator: " ").lowercased()
+        return values
+    }
+
+    /// Канонический вид для сравнения: нижний регистр, без пробелов,
+    /// десятичный разделитель — точка.
+    ///
+    /// Пробелы снимаются все, включая неразрывный: `AmountFormatter` печатает
+    /// разряды именно им («1 234,56 USD»), а человек перенабирает строку
+    /// с клавиатуры обычным пробелом. Без этого сумма от тысячи не находилась
+    /// в том виде, в каком показана на экране, — а подсказка пустого состояния
+    /// при этом обещала поиск по сумме. Нашёл независимый ревьюер.
+    private static func canonical(_ text: String) -> String {
+        text.lowercased()
+            .filter { !$0.isWhitespace }
+            .replacingOccurrences(of: ",", with: ".")
     }
 
     /// Во что превращается набранный запрос. `nil` — запрос пустой.
     ///
-    /// Вариантов два, потому что десятичный разделитель на экране и
-    /// на клавиатуре — разные символы: показываем «42,50», а набирают
-    /// и «42,50», и «42.50».
+    /// Обычно вариант один. Второй появляется только для записи вида
+    /// «1.234,56», где точка — разделитель разрядов, а запятая — десятичный:
+    /// приложение так не печатает, но человек может принести такую строку
+    /// из чужой выгрузки, и обе трактовки одинаково законны.
     private static func needles(from query: String) -> [String]? {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !trimmed.isEmpty else { return nil }
-        let swapped = trimmed.contains(".")
-            ? trimmed.replacingOccurrences(of: ".", with: ",")
-            : trimmed.replacingOccurrences(of: ",", with: ".")
-        return swapped == trimmed ? [trimmed] : [trimmed, swapped]
+        let compact = query.lowercased().filter { !$0.isWhitespace }
+        guard !compact.isEmpty else { return nil }
+
+        var variants = [canonical(query)]
+        if compact.contains(","), compact.contains(".") {
+            let dotAsGrouping = compact
+                .replacingOccurrences(of: ".", with: "")
+                .replacingOccurrences(of: ",", with: ".")
+            if !variants.contains(dotAsGrouping) { variants.append(dotAsGrouping) }
+        }
+        return variants
     }
 }

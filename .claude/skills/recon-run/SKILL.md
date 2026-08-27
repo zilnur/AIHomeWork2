@@ -19,10 +19,15 @@ description: Прогон изменения в модульном iOS-прое�
 ## Шаг 0. Определить номер прогона
 
 ```bash
-N=$(( $(ls reports/run-*.md 2>/dev/null | wc -l | tr -d ' ') + 1 ))
+N=$(( $(find reports -maxdepth 1 -name 'run-*.md' 2>/dev/null | wc -l | tr -d ' ') + 1 ))
 mkdir -p "reports/run-$N"
 echo "Прогон $N"
 ```
+
+`find`, а не `ls reports/run-*.md`: в zsh шаблон без совпадений — ошибка
+самой оболочки, и она печатается до того, как сработает `2>/dev/null`.
+Число прогона при этом считалось верно, но первый же шаг процедуры выглядел
+как сбой.
 
 ## Шаг 1. Затронутые пакеты
 
@@ -60,10 +65,16 @@ done < "reports/run-$N/affected.txt"
 Нужна, только если менялись `ReconFeatures`, `ReconComposition` или `Recon/`.
 
 ```bash
-xcodebuild -scheme Recon \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
+xcodebuild -project Recon.xcodeproj -scheme Recon \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   build 2>&1 | tail -40 | tee "reports/run-$N/build.log"
 ```
+
+Симулятор именно **iPhone 17 Pro** — тот же, что в `README.md` и
+`scripts/run-maestro-flow.sh`. Прежняя редакция звала `iPhone 17` и без
+`-project`, и падала с `Unable to find a device matching the provided
+destination specifier`. Найдено прогоном 1, доказательство —
+`reports/run-1/skill-defect-build-command.txt`.
 
 ## Шаг 4. Независимый ревьюер
 

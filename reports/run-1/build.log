@@ -1,0 +1,40 @@
+    Target 'ReconFeatures' in project 'ReconFeatures'
+        ➜ Explicit dependency on target 'ReconFeatures' in project 'ReconFeatures'
+        ➜ Explicit dependency on target 'ReconDomain' in project 'ReconDomain'
+    Target 'ReconFeatures' in project 'ReconFeatures'
+        ➜ Explicit dependency on target 'ReconDomain' in project 'ReconDomain'
+    Target 'ReconImport' in project 'ReconImport'
+        ➜ Explicit dependency on target 'ReconImport' in project 'ReconImport'
+        ➜ Explicit dependency on target 'ReconDomain' in project 'ReconDomain'
+    Target 'ReconImport' in project 'ReconImport'
+        ➜ Explicit dependency on target 'ReconDomain' in project 'ReconDomain'
+    Target 'ReconDomain' in project 'ReconDomain'
+        ➜ Explicit dependency on target 'ReconDomain' in project 'ReconDomain'
+    Target 'ReconDomain' in project 'ReconDomain' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 77f2c7875ae881a0591b811102ae7323
+Build description path: /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Intermediates.noindex/XCBuildData/77f2c7875ae881a0591b811102ae7323.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+    cd /Users/ilnurzakirov/Homework/Task2/Task/Recon.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+
+ProcessInfoPlistFile /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Info.plist /Users/ilnurzakirov/Homework/Task2/Task/Config/Recon-Info.plist (in target 'Recon' from project 'Recon')
+    cd /Users/ilnurzakirov/Homework/Task2/Task
+    builtin-infoPlistUtility /Users/ilnurzakirov/Homework/Task2/Task/Config/Recon-Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Info.plist
+
+CopySwiftLibs /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app (in target 'Recon' from project 'Recon')
+    cd /Users/ilnurzakirov/Homework/Task2/Task
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Recon.debug.dylib --scan-folder /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Frameworks --scan-folder /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/PlugIns --scan-folder /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/SystemExtensions --scan-folder /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Products/Debug-iphonesimulator/Recon.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/ilnurzakirov/Library/Developer/Xcode/DerivedData/Recon-esizxzsxrzjhekgeppxujinabmyi/Build/Intermediates.noindex/Recon.build/Debug-iphonesimulator/Recon.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+** BUILD SUCCEEDED **
+

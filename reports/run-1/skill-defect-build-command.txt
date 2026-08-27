@@ -1,0 +1,11 @@
+Проверка команды сборки из скилла, дословно как записана в SKILL.md шаг 3:
+
+  xcodebuild -scheme Recon -destination "platform=iOS Simulator,name=iPhone 17" build
+
+Результат:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme Recon -destination "platform=iOS Simulator,name=iPhone 17" build
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+
+Симулятора «iPhone 17» на машине нет — есть «iPhone 17 Pro».
+README и scripts/run-maestro-flow.sh используют «iPhone 17 Pro».
+Прогон выполнен исправленной командой, с -project и iPhone 17 Pro.

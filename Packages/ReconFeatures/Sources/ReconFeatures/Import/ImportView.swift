@@ -109,10 +109,15 @@ public struct ImportView: View {
     /// Вынесено из тела `Picker` отдельным свойством с явным типом: внутри
     /// `ViewBuilder` то же выражение не укладывалось в тайм-аут вывода типов,
     /// и сборка падала не в этом файле, а каскадом по всему модулю.
-    private var toleranceBinding: Binding<ToleranceOption> {
+    ///
+    /// Тип связки — `TimeInterval`, а не `ToleranceOption`: окно может быть
+    /// задано мимо набора, и тогда `ToleranceOption(rawValue:)` возвращал
+    /// `nil`, а подстановка умолчания показывала «5 минут» при настоящих
+    /// «2 мин» в сводке и отчёте. Нашёл ревьюер.
+    private var toleranceBinding: Binding<TimeInterval> {
         Binding(
-            get: { ToleranceOption(rawValue: self.model.timeTolerance) ?? .default },
-            set: { self.model.setTolerance($0.rawValue) }
+            get: { self.model.timeTolerance },
+            set: { self.model.setTolerance($0) }
         )
     }
 
@@ -130,8 +135,8 @@ public struct ImportView: View {
                     .font(.headline)
                 Spacer(minLength: 8)
                 Picker("Окно допуска", selection: toleranceBinding) {
-                    ForEach(ToleranceOption.allCases) { option in
-                        Text(option.title).tag(option)
+                    ForEach(ToleranceOption.choices(including: model.timeTolerance), id: \.self) { value in
+                        Text(ToleranceOption.title(for: value)).tag(value)
                     }
                 }
                 .pickerStyle(.menu)
