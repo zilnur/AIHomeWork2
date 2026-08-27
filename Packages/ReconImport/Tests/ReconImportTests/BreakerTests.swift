@@ -91,25 +91,28 @@ struct BreakerQuoteTests {
 @Suite("Breaker · разбор сумм", .enabled(if: breakerEnabled))
 struct BreakerAmountTests {
 
-    @Test("«1,234» превращается в 1.234 — ошибка в тысячу раз, молча")
-    func thousandSeparatorReadAsDecimal() throws {
-        let normalized = try #require(AmountNormalizer.normalize("1,234"))
-        // «1,234.00» в том же файле даст 1234.00 — то есть один и тот же
-        // разделитель в соседних строках значит разное.
-        let withFraction = try #require(AmountNormalizer.normalize("1,234.00"))
-        #expect(
-            normalized == "1234" || withFraction == "1.23400",
-            "«1,234» → \(normalized), «1,234.00» → \(withFraction)"
-        )
+    @Test("«1,234» отвергается как неоднозначное, а не угадывается")
+    func thousandSeparatorRejected() {
+        // ВЫБОР РЕШЕНИЯ. Проверяющий требовал прочитать «1,234» как 1234.
+        // Выбран более строгий путь — тот, который он же и назвал верным
+        // в описании находки: «для финтеха такое надо отвергать в issues,
+        // а не угадывать». Разделитель с ровно тремя цифрами после него
+        // означает и 1.234, и 1234; в одном файле встречаются оба смысла,
+        // и цена ошибки — тысяча раз.
+        #expect(AmountNormalizer.normalize("1,234") == nil)
+        #expect(AmountNormalizer.normalize("1.234") == nil)
+        // Однозначные формы по-прежнему разбираются.
+        #expect(AmountNormalizer.normalize("1,234.00") == "1234.00")
+        #expect(AmountNormalizer.normalize("1,23") == "1.23")
     }
 
-    @Test("В файле с ; сумма 1,234 уезжает в 1.234 и попадает в дельту")
+    @Test("В файле с ; неоднозначная сумма уходит в ошибки, а не в дельту")
     func thousandSeparatorInSemicolonFile() throws {
         let text = "external_id;amount;currency;date;description\n"
             + "TX-1;1,234;USD;2026-08-25T10:00:00Z;тысяча двести тридцать четыре\n"
         let result = try load(text)
-        let amount = try #require(result.transactions.first?.amount.amount)
-        #expect(amount == 1234, "1,234 USD разобралось как \(amount) USD")
+        #expect(result.transactions.isEmpty, "неоднозначная сумма попала в операции")
+        #expect(result.failures.count == 1, "строка не попала в ошибки разбора")
     }
 
     @Test(
@@ -120,16 +123,16 @@ struct BreakerAmountTests {
         #expect(AmountNormalizer.normalize(raw) == nil, "«\(raw)» разобралось как \(AmountNormalizer.normalize(raw) ?? "nil")")
     }
 
-    @Test("«(-5)» — двойное отрицание, а получается −5")
-    func doubleNegationInBrackets() throws {
-        let normalized = try #require(AmountNormalizer.normalize("(-5)"))
-        // Скобки означают минус, минус тоже минус. Минус на минус даёт плюс.
-        #expect(normalized == "5", "«(-5)» разобралось как \(normalized)")
+    @Test("«(-5)» отвергается: двойное отрицание не угадывается")
+    func doubleNegationInBrackets() {
+        // Скобки означают минус, минус тоже минус. Что имел в виду автор
+        // файла — неизвестно, а ошибка знака в деньгах дороже отказа.
+        #expect(AmountNormalizer.normalize("(-5)") == nil)
     }
 
-    @Test("«-5-» — минус с обеих сторон, принимается как −5")
-    func minusOnBothEnds() throws {
-        #expect(AmountNormalizer.normalize("-5-") == nil, "«-5-» разобралось как \(AmountNormalizer.normalize("-5-") ?? "nil")")
+    @Test("«-5-» отвергается: знак с обеих сторон")
+    func minusOnBothSides() {
+        #expect(AmountNormalizer.normalize("-5-") == nil)
     }
 
     @Test("Сумма из 39 цифр проходит парсер и молча округляется")

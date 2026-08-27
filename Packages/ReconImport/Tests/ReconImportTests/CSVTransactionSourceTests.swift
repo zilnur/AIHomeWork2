@@ -140,7 +140,9 @@ struct CSVTransactionSourceTests {
         let result = try load(csv)
         #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-2"])
-        #expect(result.transactions.first?.description == "Возврат,\nвторая строка внутри кавычек")
+        // CRLF внутри кавычек сохраняется как есть: это данные из поля
+        // «назначение платежа», и разбор их не переписывает.
+        #expect(result.transactions.first?.description == "Возврат,\r\nвторая строка внутри кавычек")
     }
 
     @Test("удвоенная кавычка внутри поля — это кавычка")

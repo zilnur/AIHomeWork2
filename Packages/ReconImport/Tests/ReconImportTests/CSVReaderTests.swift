@@ -21,8 +21,12 @@ struct CSVReaderTests {
             + "TX-1;1.00;USD;2026-08-25T10:00:00Z;ок\n"
         let parsed = CSVReader.parse(text)
         #expect(parsed.delimiter == .semicolon)
-        #expect(parsed.records.count == 2)
-        #expect(parsed.records.first?.fields.first == "external_id")
+        // Строка с решёткой теперь доходит до источника с пометкой
+        // `looksLikeComment`: решать, комментарий это или операция с
+        // идентификатором вида «#5521», должен тот, кто умеет разобрать строку.
+        #expect(parsed.records.count == 3)
+        #expect(parsed.records.first?.looksLikeComment == true)
+        #expect(parsed.records.dropFirst().first?.fields.first == "external_id")
     }
 
     @Test("разделитель ищется в заголовке, а не в строке-комментарии")
@@ -41,7 +45,9 @@ struct CSVReaderTests {
             + "третья\"\n"
             + "TX-2;после\n"
         let records = CSVReader.parse(text).records
-        #expect(records.map(\.line) == [2, 4, 7])
+        // Первая запись — помеченный комментарий, дальше заголовок и данные.
+        #expect(records.map(\.line) == [1, 2, 4, 7])
+        #expect(records.first?.looksLikeComment == true)
     }
 
     @Test("raw хранит исходный текст записи целиком, включая перенос внутри кавычек")

@@ -29,13 +29,19 @@ public struct CSVTransactionSource: TransactionSource {
         var records = CSVReader.parse(text).records
         guard !records.isEmpty else { return .empty }
 
-        // Заголовок задаёт раскладку колонок. Если первая запись на заголовок
-        // не похожа — файл без заголовка, читаем по порядку из спецификации
-        // и первую запись тоже считаем данными.
+        // Заголовок задаёт раскладку колонок. Ищем его среди первых записей,
+        // пропуская настоящие комментарии: строка с решёткой может стоять
+        // перед заголовком, и раньше она сбивала опознание — заголовок
+        // уезжал в данные и давал бессмысленные ошибки.
+        //
+        // Если заголовка нет вовсе — файл читается по порядку колонок
+        // из спецификации, и первая запись тоже считается данными.
         let columns: CSVColumns
-        if let fromHeader = CSVColumns(header: records[0].fields) {
+        if let position = records.firstIndex(where: { CSVColumns(header: $0.fields) != nil }),
+           records[..<position].allSatisfy(\.looksLikeComment),
+           let fromHeader = CSVColumns(header: records[position].fields) {
             columns = fromHeader
-            records.removeFirst()
+            records.removeSubrange(...position)
         } else {
             columns = .positional
         }
@@ -68,6 +74,9 @@ public struct CSVTransactionSource: TransactionSource {
                     )
                 }
             case .broken(let reason):
+                // Строка с решёткой, которая не разобралась, — это настоящий
+                // комментарий: пропускаем молча, как и раньше.
+                guard !record.looksLikeComment else { continue }
                 issues.append(ImportIssue(line: record.line, reason: reason, raw: record.raw))
             }
         }

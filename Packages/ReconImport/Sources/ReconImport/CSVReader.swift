@@ -18,45 +18,59 @@ enum CSVReader {
     /// Разбирает текст файла на записи и заодно сообщает, какой разделитель нашёлся.
     static func parse(_ text: String) -> (delimiter: CSVDelimiter, records: [CSVRecord]) {
         let scalars = prepared(text)
-        let delimiter = CSVDelimiter.sniff(in: firstSignificantLine(scalars))
+        let delimiter = CSVDelimiter.sniff(in: significantLines(scalars, limit: 12))
         return (delimiter, records(scalars, delimiter: delimiter.scalar))
     }
 
     // MARK: - Подготовка
 
-    /// Снимает BOM и приводит любые переводы строк к `\n`.
+    /// Снимает BOM и приводит переводы строк к `\n` — но только вне кавычек.
     ///
     /// Работаем на уровне скаляров, а не символов, потому что в Swift пара
     /// CR+LF — это один `Character`, и посимвольный разбор на CRLF-файле
     /// начинает вести себя не так, как ожидаешь.
+    ///
+    /// Внутри кавычек переводы строк не трогаем: там лежит назначение
+    /// платежа, то есть данные. Раньше `\r\n` внутри поля молча становился
+    /// `\n`, и текст, пришедший от постороннего, менялся при разборе.
+    /// Нашёл агент-ломатель.
     private static func prepared(_ text: String) -> [Unicode.Scalar] {
         var source = Array(text.unicodeScalars)
         if source.first == "\u{FEFF}" { source.removeFirst() }
         var result: [Unicode.Scalar] = []
         result.reserveCapacity(source.count)
         var index = 0
+        var insideQuotes = false
         while index < source.count {
-            if source[index] == "\r" {
+            let scalar = source[index]
+            if scalar == "\"" {
+                insideQuotes.toggle()
+                result.append(scalar)
+                index += 1
+                continue
+            }
+            if scalar == "\r", !insideQuotes {
                 result.append("\n")
                 if index + 1 < source.count && source[index + 1] == "\n" { index += 1 }
             } else {
-                result.append(source[index])
+                result.append(scalar)
             }
             index += 1
         }
         return result
     }
 
-    /// Первая непустая строка, не считая комментариев, — по ней ищется разделитель.
-    private static func firstSignificantLine(_ scalars: [Unicode.Scalar]) -> String {
+    /// Первые непустые строки, не считая комментариев, — по ним ищется разделитель.
+    private static func significantLines(_ scalars: [Unicode.Scalar], limit: Int) -> [String] {
+        var lines: [String] = []
         var index = 0
-        while index < scalars.count {
+        while index < scalars.count, lines.count < limit {
             let end = endOfLine(scalars, from: index)
             let line = string(scalars, index..<end)
-            if isSignificant(line) { return line }
+            if isSignificant(line) { lines.append(line) }
             index = end < scalars.count ? end + 1 : end
         }
-        return ""
+        return lines
     }
 
     private static func isSignificant(_ line: String) -> Bool {
@@ -79,11 +93,17 @@ enum CSVReader {
             // не пустая ли это строка и не комментарий ли. Внутри кавычек
             // решётка — обычный символ.
             let lineEnd = endOfLine(scalars, from: index)
-            guard isSignificant(string(scalars, index..<lineEnd)) else {
+            let rawLine = string(scalars, index..<lineEnd)
+            let trimmed = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Пустая строка — точно ничего. А вот решётка ещё ничего не значит:
+            // решение принимается там, где видно, разбирается ли строка
+            // как операция.
+            guard !trimmed.isEmpty else {
                 index = lineEnd < scalars.count ? lineEnd + 1 : lineEnd
                 line += 1
                 continue
             }
+            let looksLikeComment = trimmed.hasPrefix("#")
 
             let startLine = line
             let rawStart = index
@@ -156,6 +176,7 @@ enum CSVReader {
                         line: startLine,
                         fields: [],
                         raw: string(scalars, rawStart..<firstLineEnd),
+                        looksLikeComment: looksLikeComment,
                         isUnterminatedQuote: true
                     )
                 )
@@ -172,6 +193,7 @@ enum CSVReader {
                     line: startLine,
                     fields: fields,
                     raw: string(scalars, rawStart..<index),
+                    looksLikeComment: looksLikeComment,
                     lineSpan: line - startLine + 1
                 )
             )

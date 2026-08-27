@@ -48,7 +48,9 @@ struct MessyFixtureTests {
         let result = try messy()
         let transaction = try #require(result.transactions.first { $0.externalId == "TX-2002" })
         #expect(transaction.amount.amount == Decimal(string: "-42.50"))
-        #expect(transaction.description == "Возврат,\nвторая строка внутри кавычек")
+        // Файл в CRLF, и внутри кавычек перевод строки сохраняется дословно:
+        // это назначение платежа, то есть данные, и менять их при разборе нельзя.
+        #expect(transaction.description == "Возврат,\r\nвторая строка внутри кавычек")
     }
 
     @Test("TX-2003: пустое поле description — не ошибка")
