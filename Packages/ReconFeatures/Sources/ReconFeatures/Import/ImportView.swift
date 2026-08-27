@@ -121,14 +121,23 @@ public struct ImportView: View {
     /// Стоит до кнопки «Сверить», а не после результата: правило, по которому
     /// считали, человек должен выбрать осознанно, а не обнаружить постфактум.
     private var toleranceArea: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Picker("Окно допуска", selection: toleranceBinding) {
-                ForEach(ToleranceOption.allCases) { option in
-                    Text(option.title).tag(option)
+        VStack(alignment: .leading, spacing: 8) {
+            // Заголовок отдельной строкой: `Picker` в стиле меню собственную
+            // подпись не рисует, и на экране оставалось голое «5 минут»
+            // без единого намёка, что это такое. Поймано на скриншоте.
+            HStack(alignment: .firstTextBaseline) {
+                Text("Окно допуска")
+                    .font(.headline)
+                Spacer(minLength: 8)
+                Picker("Окно допуска", selection: toleranceBinding) {
+                    ForEach(ToleranceOption.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
                 }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .disabled(model.state.isBusy)
             }
-            .pickerStyle(.menu)
-            .disabled(model.state.isBusy)
 
             Text("На сколько могут расходиться даты, чтобы операции с одинаковой "
                  + "суммой считались одной. По идентификатору пара находится всегда.")

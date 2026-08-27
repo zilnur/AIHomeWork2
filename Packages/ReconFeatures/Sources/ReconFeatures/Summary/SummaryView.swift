@@ -4,6 +4,8 @@ import ReconDomain
 /// Экран сводки: крупные цифры, денежная дельта по валютам, переход к списку.
 @MainActor
 public struct SummaryView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private let model: SummaryViewModel
     private let hasDiscrepancies: Bool
     private let onShowDiscrepancies: () -> Void
@@ -69,11 +71,20 @@ public struct SummaryView: View {
     ///
     /// Кегль задан текстовым стилем, а не числом: `.system(size: 34)` не
     /// реагирует на Dynamic Type, и человек с крупным системным шрифтом
-    /// получал главные цифры экрана прежним мелким кеглем. По той же причине
-    /// колонки адаптивные, а не две жёстких — на крупном шрифте две колонки
-    /// схлопывают число в многоточие.
+    /// получал главные цифры экрана прежним мелким кеглем.
+    ///
+    /// На accessibility-размерах сетка уходит в одну колонку. Две колонки
+    /// там слишком узки: «Расхождений» переносилось как «Рас-хожде…» —
+    /// подпись главной цифры экрана становилась нечитаемой. Поймано
+    /// на скриншоте при accessibility-extra-large, `.fixedSize` не помог.
+    private var metricColumns: [GridItem] {
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible()), GridItem(.flexible())]
+    }
+
     private var metrics: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
+        LazyVGrid(columns: metricColumns, spacing: 16) {
             ForEach(model.metrics) { metric in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(metric.value)
@@ -84,6 +95,7 @@ public struct SummaryView: View {
                     Text(metric.title)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
