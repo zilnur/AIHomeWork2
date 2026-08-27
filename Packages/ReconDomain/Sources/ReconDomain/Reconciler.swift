@@ -202,18 +202,15 @@ private extension Reconciler {
                 )
             }
 
-            var kept: [Int] = []
-            for index in indices {
-                var isExactCopy = false
-                for keptIndex in kept {
-                    if try Self.isSameOperation(transactions[keptIndex], transactions[index]) {
-                        isExactCopy = true
-                        break
-                    }
-                }
-                if !isExactCopy { kept.append(index) }
-            }
-            pool.append(contentsOf: kept)
+            // Раньше точные копии выбрасывались из сопоставления, и это
+            // теряло деньги: их сумма оставалась в денежной дельте, а строки,
+            // объясняющей разрыв, в отчёте не было. Нашёл агент-ломатель.
+            //
+            // Теперь в пул идут все записи. Лишняя копия не найдёт пары
+            // и станет `missingIn…` — то есть будет названа. Расхождение
+            // `duplicate` при этом остаётся: это разные вещи, «идентификатор
+            // повторяется» и «операции нет на другой стороне».
+            pool.append(contentsOf: indices)
         }
 
         return SideScan(pool: pool.sorted(), duplicates: duplicates)
@@ -288,8 +285,15 @@ private extension Reconciler {
             }
         }
 
+        // При равном расстоянии порядок решают идентификаторы, а не позиции
+        // строк в файле. Иначе переворот банковской выгрузки менял результат
+        // сверки — та же сверка тех же денег давала другой ответ.
         candidates.sort { lhs, rhs in
             if lhs.distance != rhs.distance { return lhs.distance < rhs.distance }
+            let lg = gateway[lhs.gateway].externalId, rg = gateway[rhs.gateway].externalId
+            if lg != rg { return lg < rg }
+            let lb = bank[lhs.bank].externalId, rb = bank[rhs.bank].externalId
+            if lb != rb { return lb < rb }
             if lhs.gateway != rhs.gateway { return lhs.gateway < rhs.gateway }
             return lhs.bank < rhs.bank
         }
@@ -323,6 +327,20 @@ private extension Reconciler {
                 gateway: gateway,
                 bank: bank,
                 note: "Шлюз \(gateway.amount), банк \(bank.amount); расхождение \(difference)"
+            )
+        }
+
+        // Пара сведена вторым шагом — по сумме, а не по общему ключу.
+        // Даже если всё сошлось идеально, это догадка, и она должна быть
+        // названа: иначе две несвязанные операции молча гасят друг друга.
+        if gateway.externalId != bank.externalId, gateway.date == bank.date {
+            return Discrepancy(
+                kind: .matchedByAmount,
+                gateway: gateway,
+                bank: bank,
+                note: "Сопоставлено по сумме и дате: шлюз \(gateway.externalId), "
+                    + "банк \(bank.externalId). Идентификаторы разные — проверьте, "
+                    + "одна ли это операция"
             )
         }
 

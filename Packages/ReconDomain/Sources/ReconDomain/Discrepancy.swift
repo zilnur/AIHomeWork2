@@ -12,6 +12,13 @@ public enum DiscrepancyKind: String, Hashable, Sendable, CaseIterable, Codable {
     case duplicate
     /// Пара сопоставлена — любым из двух шагов, — но даты различаются.
     case timeShift
+    /// Пара сведена вторым шагом: идентификаторы разные, совпали сумма и дата.
+    ///
+    /// Это сопоставление по догадке, а не по общему ключу, и человек обязан
+    /// его увидеть. Раньше такая пара при совпавших датах не давала ни одной
+    /// строки в отчёте: две несвязанные операции молча гасили друг друга.
+    /// Нашёл агент-ломатель.
+    case matchedByAmount
 
     public var title: String {
         switch self {
@@ -20,6 +27,7 @@ public enum DiscrepancyKind: String, Hashable, Sendable, CaseIterable, Codable {
         case .amountMismatch: "Разошлись суммы"
         case .duplicate: "Дубль"
         case .timeShift: "Сдвиг по времени"
+        case .matchedByAmount: "Сведено по сумме"
         }
     }
 }
@@ -57,6 +65,29 @@ public struct Discrepancy: Identifiable, Hashable, Sendable {
     /// Любая из заполненных сторон — для показа суммы и даты в строке списка.
     public var anyTransaction: Transaction? {
         gateway ?? bank
+    }
+}
+
+// MARK: - Равенство
+
+extension Discrepancy {
+    /// Идентичность для списков в интерфейсе не должна влиять на равенство.
+    ///
+    /// `id` — свежий `UUID` на каждое создание, и с ним два прогона сверки
+    /// на одних и тех же данных давали неравные результаты. Это ломало
+    /// сравнение, кеширование и диффинг списка. Нашёл агент-ломатель.
+    public static func == (lhs: Discrepancy, rhs: Discrepancy) -> Bool {
+        lhs.kind == rhs.kind
+            && lhs.gateway == rhs.gateway
+            && lhs.bank == rhs.bank
+            && lhs.note == rhs.note
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(kind)
+        hasher.combine(gateway)
+        hasher.combine(bank)
+        hasher.combine(note)
     }
 }
 

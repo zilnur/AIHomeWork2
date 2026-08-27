@@ -19,7 +19,7 @@ appId: com.recon.Recon
 - assertVisible: "Сводка"
 
 # Цифры обязаны совпасть с fixtures/EXPECTED.md
-- assertVisible: "Найдено расхождений: 6"
+- assertVisible: "Найдено расхождений: 7"
 - assertVisible: "Операций у шлюза"
 - assertVisible: "Операций у банка"
 - takeScreenshot: maestro-02-сводка

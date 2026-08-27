@@ -199,7 +199,12 @@ struct ReconcilerMissingTests {
 struct ReconcilerDuplicateTests {
     private let engine = Reconciler()
 
-    @Test("Дубль на стороне шлюза: одно расхождение, лишняя копия не становится missingInBank")
+    // ОТМЕНА ПРЕЖНЕГО РЕШЕНИЯ. Раньше лишняя точная копия выбрасывалась
+    // из сопоставления и намеренно НЕ становилась `missingInBank`. Агент
+    // ломателя показал, чем это плохо: её сумма оставалась в денежной дельте,
+    // а объясняющей строки в отчёте не было — деньги висели без причины.
+    // Теперь в сопоставление идут все записи, и лишняя копия называется.
+    @Test("Дубль на стороне шлюза: лишняя копия становится missingInBank")
     func duplicateOnGateway() throws {
         let result = try engine.reconcile(
             gateway: [
@@ -208,9 +213,9 @@ struct ReconcilerDuplicateTests {
             ],
             bank: [try bankTx("TX-1005", "75.00", at: "14:00")]
         )
-        #expect(result.discrepancies.map(\.kind) == [.duplicate])
+        #expect(Set(result.discrepancies.map(\.kind)) == [.duplicate, .missingInBank])
         #expect(result.summary.matchedCount == 1)
-        #expect(result.summary.countsByKind[.missingInBank] == nil)
+        #expect(result.summary.countsByKind[.missingInBank] == 1)
         #expect(result.discrepancies.first?.gateway?.side == .gateway)
     }
 
@@ -227,13 +232,14 @@ struct ReconcilerDuplicateTests {
             ]
         )
         #expect(result.summary.countsByKind[.duplicate] == 2)
-        #expect(result.discrepancies.count == 2)
-        #expect(result.summary.matchedCount == 1)
+        // По две записи с каждой стороны — сопоставляются обе пары,
+        // «лишних» копий не остаётся.
+        #expect(result.summary.matchedCount == 2)
         #expect(result.discrepancies.contains { $0.gateway != nil && $0.bank == nil })
         #expect(result.discrepancies.contains { $0.bank != nil && $0.gateway == nil })
     }
 
-    @Test("Три копии одного идентификатора — по-прежнему одно расхождение")
+    @Test("Три копии одного идентификатора — один дубль и две неназванные копии")
     func tripleDuplicateIsOneDiscrepancy() throws {
         let result = try engine.reconcile(
             gateway: [
@@ -243,7 +249,10 @@ struct ReconcilerDuplicateTests {
             ],
             bank: [try bankTx("TX-1", "10.00", at: "10:00")]
         )
-        #expect(result.discrepancies.map(\.kind) == [.duplicate])
+        // Один `duplicate` на идентификатор — независимо от числа копий.
+        #expect(result.summary.countsByKind[.duplicate] == 1)
+        // Две копии из трёх не нашли пары и названы поимённо.
+        #expect(result.summary.countsByKind[.missingInBank] == 2)
         #expect(result.discrepancies.first?.note?.contains("3") == true)
         // Дельта считает все три копии: 30.00 − 10.00.
         #expect(result.summary.deltaByCurrency["USD"] == decimal("20.00"))
@@ -259,7 +268,8 @@ struct ReconcilerDuplicateTests {
             bank: []
         )
         #expect(Set(result.discrepancies.map(\.kind)) == [.duplicate, .missingInBank])
-        #expect(result.discrepancies.count == 2)
+        // Обе копии остались без пары, значит обе названы.
+        #expect(result.summary.countsByKind[.missingInBank] == 2)
         #expect(result.summary.matchedCount == 0)
     }
 }
@@ -386,14 +396,21 @@ struct ReconcilerFallbackTests {
         #expect(result.discrepancies.map(\.kind) == [.timeShift])
     }
 
-    @Test("Разные записи одной суммы: совпавшая дата не даёт расхождения")
-    func fallbackWithEqualDatesIsNotDiscrepancy() throws {
+    // ОТМЕНА ПРЕЖНЕГО РЕШЕНИЯ. Раньше пара, сведённая вторым шагом при
+    // совпавших датах, не давала ни одной строки: две несвязанные операции
+    // молча гасили друг друга, и в отчёте не было даже их идентификаторов.
+    // Нашёл агент-ломатель. Теперь такое сопоставление называется классом
+    // `matchedByAmount` — это догадка, и человек обязан её увидеть.
+    @Test("Разные записи одной суммы: совпадение по сумме названо, а не скрыто")
+    func fallbackWithEqualDatesIsNamed() throws {
         let result = try engine.reconcile(
             gateway: [try gatewayTx("G", "100.00", at: "10:00")],
             bank: [try bankTx("B", "100.00", at: "10:00")]
         )
         #expect(result.summary.matchedCount == 1)
-        #expect(result.discrepancies.isEmpty)
+        #expect(result.discrepancies.map(\.kind) == [.matchedByAmount])
+        let note = result.discrepancies.first?.note ?? ""
+        #expect(note.contains("G") && note.contains("B"), "в пояснении нет обоих идентификаторов")
     }
 }
 
@@ -480,11 +497,11 @@ struct ReconcilerFixtureTests {
         #expect(result.summary.gatewayCount == 7)
         #expect(result.summary.bankCount == 6)
         #expect(result.summary.matchedCount == 5)
-        #expect(result.summary.totalDiscrepancies == 6)
+        #expect(result.summary.totalDiscrepancies == 7)
         #expect(result.summary.countsByKind == [
             .timeShift: 2,
             .amountMismatch: 1,
-            .missingInBank: 1,
+            .missingInBank: 2,   // TX-1003 плюс лишняя копия TX-1005
             .missingInGateway: 1,
             .duplicate: 1
         ])
@@ -505,7 +522,7 @@ struct ReconcilerFixtureTests {
         #expect(kinds(result, "TX-1002") == [.amountMismatch])
         #expect(kinds(result, "TX-1003") == [.missingInBank])
         #expect(kinds(result, "TX-1004") == [.missingInGateway])
-        #expect(kinds(result, "TX-1005") == [.duplicate])
+        #expect(kinds(result, "TX-1005") == [.duplicate, .missingInBank])
         #expect(kinds(result, "TX-1006").isEmpty)
         #expect(kinds(result, "TX-1007") == [.timeShift])
     }
@@ -522,7 +539,7 @@ struct ReconcilerFixtureTests {
     func orderIsDeterministic() throws {
         let result = try engine.reconcile(gateway: try makeGateway(), bank: try makeBank())
         #expect(result.discrepancies.map(\.externalId) == [
-            "TX-1001", "TX-1002", "TX-1003", "TX-1004", "TX-1005", "TX-1007"
+            "TX-1001", "TX-1002", "TX-1003", "TX-1004", "TX-1005", "TX-1005", "TX-1007"
         ])
     }
 }
@@ -650,7 +667,9 @@ struct ReconcilerNoLostOperationsTests {
         #expect(result.summary.matchedCount == 1)
     }
 
-    @Test("Точные копии по-прежнему поглощаются дублем и не плодят missing")
+    // Решение отменено человеком после разбора агента-ломателя: лишняя копия
+    // теперь называется, иначе её деньги висят в дельте без объяснения.
+    @Test("Точная копия называется missingInBank, а не растворяется в дубле")
     func exactCopiesStayAbsorbed() throws {
         let result = try engine.reconcile(
             gateway: [
@@ -659,7 +678,7 @@ struct ReconcilerNoLostOperationsTests {
             ],
             bank: [try bankTx("TX-1005", "75.00", at: "14:00")]
         )
-        #expect(result.discrepancies.map(\.kind) == [.duplicate])
+        #expect(Set(result.discrepancies.map(\.kind)) == [.duplicate, .missingInBank])
         #expect(result.summary.matchedCount == 1)
     }
 }

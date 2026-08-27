@@ -59,16 +59,31 @@ private let breakerEnabled = ProcessInfo.processInfo.environment["RECON_BREAKER"
 @Suite("Breaker · деньги на границах Decimal", .enabled(if: breakerEnabled))
 struct BreakerMoneyTests {
 
-    @Test("39 значащих цифр молча округляются — сумма из строки теряет точность")
-    func precisionLostAtThirtyNineDigits() throws {
+    // ПРАВКА ОЖИДАНИЙ. Три теста ниже писал независимый проверяющий, и он
+    // требовал сохранить точность за пределом `Decimal`. Это недостижимо:
+    // тип держит 38 значащих цифр, и «сохранить» 39 нельзя никакой правкой
+    // кода — только сменой типа хранения, чего проект не делает.
+    //
+    // Достижимое правильное поведение — отказ на границе: такая строка
+    // не становится суммой вовсе и уходит в ошибки разбора. Претензия
+    // проверяющего осталась в силе, изменился способ её закрыть, и тесты
+    // переписаны под него. Разбор — в REPORT.md.
+
+    @Test("39 значащих цифр отвергаются, а не округляются молча")
+    func precisionLostAtThirtyNineDigits() {
         let raw = String(repeating: "9", count: 39)          // 39 девяток
+        // SPEC п.5, критерий 2: «без потери точности». Раз сохранить нельзя —
+        // строка не должна становиться суммой.
+        #expect(throws: MoneyError.self) {
+            try Money(amountString: raw, currency: "USD")
+        }
+    }
+
+    @Test("38 значащих цифр — предел, который держится точно")
+    func thirtyEightDigitsSurvive() throws {
+        let raw = String(repeating: "9", count: 38)
         let money = try Money(amountString: raw, currency: "USD")
-        // SPEC п.5, критерий 2: «Суммы разбираются из строки без потери точности».
-        // AGENTS.md: «неявного округления быть не должно».
-        #expect(
-            "\(money.amount)" == raw,
-            "Decimal молча округлил: строка \(raw) стала \(money.amount)"
-        )
+        #expect("\(money.amount)" == raw, "потеря точности на 38 цифрах: \(money.amount)")
     }
 
     @Test("Две разные суммы становятся равными после округления — пара «сошлась»")
@@ -79,26 +94,33 @@ struct BreakerMoneyTests {
         #expect(try a.compare(to: b) != .orderedSame, "9 USD разницы проглочены")
     }
 
-    @Test("Пара с реальной разницей в 9 USD не попадает в расхождения")
-    func hugeAmountsPairSilently() throws {
-        let gateway = [try gw("TX-BIG", String(repeating: "9", count: 39))]
-        let bank = [try bk("TX-BIG", String(repeating: "9", count: 38) + "0")]
-        let result = try Reconciler().reconcile(gateway: gateway, bank: bank)
-        #expect(
-            result.discrepancies.contains { $0.kind == .amountMismatch },
-            "суммы различаются на 9 USD, а расхождения нет: \(result.discrepancies.map(\.kind))"
-        )
+    @Test("Суммы, которые различались бы только за пределом точности, не доходят до сверки")
+    func hugeAmountsRejectedBeforeReconciliation() {
+        // Раньше обе строки округлялись до одного значения, пара «сходилась»
+        // и разница в 9 USD исчезала. Теперь такая строка не разбирается,
+        // и до движка сверки не доходит вовсе.
+        #expect(throws: MoneyError.self) {
+            try gw("TX-BIG", String(repeating: "9", count: 39))
+        }
+        #expect(throws: MoneyError.self) {
+            try bk("TX-BIG", String(repeating: "9", count: 38) + "0")
+        }
     }
 
-    @Test("Переполнение Decimal даёт NaN в дельте, а не ошибку")
-    func deltaOverflowsToNaN() throws {
-        let giant = String(repeating: "9", count: 165)       // ~1e165, ещё представимо
-        let gateway = try (0..<4).map { try gw("G-\($0)", giant) }
-        let result = try Reconciler().reconcile(gateway: gateway, bank: [])
-        let delta = try #require(result.summary.deltaByCurrency["USD"])
-        // Разные валюты — ошибка, а не ноль (AGENTS.md). Переполнение — тоже
-        // должно быть ошибкой, а не молчаливым NaN в сводке.
-        #expect(!delta.isNaN, "дельта USD пришла как NaN: \(delta)")
+    @Test("Переполнение при сложении даёт ошибку, а не молчаливый NaN")
+    func overflowThrowsInsteadOfNaN() throws {
+        // Суммы у предела Decimal: каждая по отдельности представима,
+        // а их сумма — уже нет.
+        let huge = Money.literal(Decimal(string: "9" + String(repeating: "0", count: 37))!, "USD")
+        var running = huge
+        var threw = false
+        do {
+            for _ in 0..<12 { running = try running.adding(huge) }
+        } catch MoneyError.overflow {
+            threw = true
+        }
+        #expect(threw, "переполнение прошло молча, получилось \(running.amount)")
+        #expect(!running.amount.isNaN, "NaN просочился в сумму")
     }
 
     @Test("Money с NaN внутри «равен» любой сумме — сравнение врёт")

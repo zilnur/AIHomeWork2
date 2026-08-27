@@ -31,11 +31,13 @@ struct DiscrepancyListViewModelTests {
     }
 
     @Test("Варианты фильтра — «Все» плюс только встретившиеся классы, с количеством")
-    func filterOptions() {
+    func filterOptions() throws {
         let view = model(SampleData.result.discrepancies)
-        #expect(view.filters.first?.kind == nil)
-        #expect(view.filters.first?.title == "Все")
-        #expect(view.filters.first?.count == 3)
+        let options = view.filters
+        let first = try #require(options.first)
+        #expect(first.kind == nil)
+        #expect(first.title == "Все")
+        #expect(first.count == 3)
         #expect(view.filters.dropFirst().map(\.kind) == [
             .missingInBank, .amountMismatch, .timeShift
         ])
