@@ -159,15 +159,11 @@ private extension Reconciler {
     /// `duplicate`, независимо от числа копий: дубль это свойство
     /// идентификатора, а не строки.
     ///
-    /// Из сопоставления выбывают **только точные копии** — записи, у которых
-    /// совпали идентификатор, сумма с валютой и дата. Такая копия ничего
-    /// не добавляет к картине, и `EXPECTED.md` требует, чтобы она не
-    /// превращалась во второе расхождение. А запись с тем же идентификатором,
-    /// но другой суммой или датой — это отдельная операция, и она обязана
-    /// дойти до результата: по `SPEC.md` операция, которая есть у одной
-    /// стороны и которой нет у другой, — это `missingIn…`, а не «поглощена
-    /// дублем». Иначе деньги остаются в дельте, а строки, объясняющей их,
-    /// в отчёте нет.
+    /// Из сопоставления не выбывает никто: в пул идут **все** записи, включая
+    /// точные копии. По `SPEC.md` операция, которая есть у одной стороны
+    /// и которой нет у другой, — это `missingIn…`, а не «поглощена дублем».
+    /// Иначе деньги остаются в денежной дельте, а строки, объясняющей их,
+    /// в отчёте нет. Подробности — в комментарии у `pool.append` ниже.
     func scanSide(_ transactions: [Transaction], side: Side) throws -> SideScan {
         var groups: [String: [Int]] = [:]
         var order: [String] = []
@@ -209,18 +205,6 @@ private extension Reconciler {
 
         return SideScan(pool: pool.sorted(), duplicates: duplicates)
     }
-
-    /// Одна и та же операция, записанная дважды: совпали идентификатор,
-    /// сумма с валютой и момент.
-    ///
-    /// Назначение платежа намеренно не сравнивается: это недоверенный
-    /// свободный текст, и различие в нём не делает операцию другой.
-    static func isSameOperation(_ lhs: Transaction, _ rhs: Transaction) throws -> Bool {
-        guard lhs.externalId == rhs.externalId else { return false }
-        guard lhs.amount.currency == rhs.amount.currency else { return false }
-        guard try lhs.amount.compare(to: rhs.amount) == .orderedSame else { return false }
-        return lhs.date == rhs.date
-    }
 }
 
 // MARK: - Фолбэк
@@ -236,6 +220,12 @@ private struct CandidateHeap {
         let distance: TimeInterval
         let gateway: Int
         let bank: Int
+        /// Позиция кандидата внутри отсортированной корзины банка.
+        ///
+        /// Хранится затем, что иначе её приходится искать заново линейным
+        /// `firstIndex(of:)` на каждом извлечении — и квадратичность
+        /// возвращается в функцию, написанную ради её устранения.
+        let position: Int
         /// Ключи упорядочивания, не зависящие от позиции строки в файле.
         let gatewayKey: String
         let bankKey: String
@@ -329,26 +319,28 @@ private extension Reconciler {
                 let anchor = gateway[gatewayIndex].date
                 var l = left[gatewayIndex] ?? Self.lastIndex(before: anchor, in: dates)
                 var r = right[gatewayIndex] ?? (Self.lastIndex(before: anchor, in: dates) + 1)
-                while true {
-                    while l >= 0 && taken[l] { l -= 1 }
-                    while r < banks.count && taken[r] { r += 1 }
-                    let leftDistance = l >= 0 ? abs(dates[l].timeIntervalSince(anchor)) : .infinity
-                    let rightDistance = r < banks.count ? abs(dates[r].timeIntervalSince(anchor)) : .infinity
-                    let best = min(leftDistance, rightDistance)
-                    guard best.isFinite, best <= tolerance else {
-                        left[gatewayIndex] = l; right[gatewayIndex] = r
-                        return nil
-                    }
-                    let position = leftDistance <= rightDistance ? l : r
-                    left[gatewayIndex] = l; right[gatewayIndex] = r
-                    return CandidateHeap.Item(
-                        distance: best,
-                        gateway: gatewayIndex,
-                        bank: banks[position],
-                        gatewayKey: gateway[gatewayIndex].externalId,
-                        bankKey: bank[banks[position]].externalId
-                    )
-                }
+                // Границы двигаются только наружу и запоминаются между
+                // вызовами, поэтому каждая позиция просматривается один раз
+                // за всю жизнь корзины.
+                while l >= 0 && taken[l] { l -= 1 }
+                while r < banks.count && taken[r] { r += 1 }
+                left[gatewayIndex] = l
+                right[gatewayIndex] = r
+
+                let leftDistance = l >= 0 ? abs(dates[l].timeIntervalSince(anchor)) : .infinity
+                let rightDistance = r < banks.count ? abs(dates[r].timeIntervalSince(anchor)) : .infinity
+                let best = min(leftDistance, rightDistance)
+                guard best.isFinite, best <= tolerance else { return nil }
+
+                let position = leftDistance <= rightDistance ? l : r
+                return CandidateHeap.Item(
+                    distance: best,
+                    gateway: gatewayIndex,
+                    bank: banks[position],
+                    position: position,
+                    gatewayKey: gateway[gatewayIndex].externalId,
+                    bankKey: bank[banks[position]].externalId
+                )
             }
 
             var heap = CandidateHeap()
@@ -359,12 +351,12 @@ private extension Reconciler {
             var usedGateway = Set<Int>()
             while let item = heap.pop() {
                 guard !usedGateway.contains(item.gateway) else { continue }
-                guard let position = banks.firstIndex(of: item.bank), !taken[position] else {
+                guard !taken[item.position] else {
                     // Кандидата забрали — выдаём этой записи следующего.
                     if let next = nextCandidate(for: item.gateway) { heap.push(next) }
                     continue
                 }
-                taken[position] = true
+                taken[item.position] = true
                 usedGateway.insert(item.gateway)
                 result.append((gateway: item.gateway, bank: item.bank))
             }
