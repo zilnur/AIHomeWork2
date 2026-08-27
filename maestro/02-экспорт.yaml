@@ -1,0 +1,25 @@
+# Экспорт отчёта. Отдельный сценарий, а не продолжение первого:
+# возврат по навигации на iOS автоматизируется ненадёжно, а чистый
+# запуск стоит секунды и не зависит от того, где остановился предыдущий.
+appId: com.recon.Recon
+---
+- launchApp:
+    clearState: true
+    arguments:
+      demoFixtures: true
+
+- tapOn: "Сверить"
+- assertVisible: "Сводка"
+
+- scrollUntilVisible:
+    element:
+      text: "Отчёт в Markdown"
+    direction: DOWN
+- tapOn: "Отчёт в Markdown"
+- assertVisible: "Экспорт"
+- assertVisible: "Поделиться отчётом"
+
+# Отчёт не пустой и несёт цифры сверки
+- assertVisible: ".*Операций у шлюза.*"
+- assertVisible: ".*TX-1001.*"
+- takeScreenshot: maestro-05-экспорт

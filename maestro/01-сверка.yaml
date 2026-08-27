@@ -1,0 +1,43 @@
+# Сверка: импорт → сводка → список расхождений → карточка.
+#
+# Файлы подставляются ключом demoFixtures (только отладочная сборка).
+# Настоящий системный диалог здесь не используется — почему, см. README
+# в этой папке.
+appId: com.recon.Recon
+---
+- launchApp:
+    clearState: true
+    arguments:
+      demoFixtures: true
+
+- assertVisible: "Выберите два файла"
+- assertVisible: "gateway.csv"
+- assertVisible: "bank.csv"
+- takeScreenshot: maestro-01-импорт
+
+- tapOn: "Сверить"
+- assertVisible: "Сводка"
+
+# Цифры обязаны совпасть с fixtures/EXPECTED.md
+- assertVisible: "Найдено расхождений: 6"
+- assertVisible: "Операций у шлюза"
+- assertVisible: "Операций у банка"
+- takeScreenshot: maestro-02-сводка
+
+- scrollUntilVisible:
+    element:
+      text: "Показать расхождения"
+    direction: DOWN
+- tapOn: "Показать расхождения"
+- assertVisible: "Расхождения"
+
+# Все пять классов расхождений на экране
+- assertVisible: "Нет в банке"
+- assertVisible: "Нет у шлюза"
+- assertVisible: "Разошлись суммы"
+- assertVisible: "Дубль"
+- assertVisible: "Сдвиг по времени"
+- takeScreenshot: maestro-03-расхождения
+
+- tapOn: "Разошлись суммы"
+- takeScreenshot: maestro-04-карточка

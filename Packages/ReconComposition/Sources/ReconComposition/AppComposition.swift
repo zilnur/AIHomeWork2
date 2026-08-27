@@ -54,12 +54,17 @@ public struct AppComposition {
     ///
     /// Собирается только в отладочной сборке: в релизе этого кода нет.
     static func preloadDemoFixturesIfRequested(into model: ImportViewModel) {
+        // Разные запускающие пишут ключи по-разному: XCUITest передаёт
+        // «-demoFixtures», Maestro — «demoFixtures=true». Сверяемся по
+        // вхождению имени, иначе ключ работает только у одного из двух.
         let arguments = ProcessInfo.processInfo.arguments
-        // `-seedDocuments` кладёт демоданные в «Документы» приложения, чтобы
+        func has(_ key: String) -> Bool { arguments.contains { $0.contains(key) } }
+
+        // `seedDocuments` кладёт демоданные в «Документы» приложения, чтобы
         // их было видно в системном диалоге. Модель при этом не трогается:
         // тест диалога должен выбирать файл сам, иначе он ничего не проверяет.
-        if arguments.contains("-seedDocuments") { seedDocuments() }
-        guard arguments.contains("-demoFixtures") else { return }
+        if has("seedDocuments") { seedDocuments() }
+        guard has("demoFixtures") else { return }
         load("gateway", into: model, as: .gateway)
         load("bank", into: model, as: .bank)
     }

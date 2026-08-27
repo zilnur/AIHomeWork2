@@ -43,6 +43,9 @@ xcodebuild test -project Recon.xcodeproj -scheme Recon \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -only-testing:ReconUITests/ReconFlowUITests
 
+# прогон по экранам через Maestro (сценарии на YAML, правятся без пересборки)
+./scripts/run-maestro-flow.sh
+
 # хрупкие тесты системных диалогов — выключены по умолчанию
 TEST_RUNNER_RECON_FRAGILE_UI=1 xcodebuild test -project Recon.xcodeproj \
   -scheme Recon -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
@@ -84,6 +87,8 @@ xcrun simctl launch booted com.recon.Recon
 | `fixtures/` | демоданные и эталон результата |
 | `fixtures/injected/` | **учебные инъекции** — читать `fixtures/injected/README.md` |
 | `.claude/skills/recon-run/` | workflow: повторяемый прогон изменения |
+| `maestro/` | сценарии прогона по экранам — читать `maestro/README.md` |
+| `ReconUITests/` | UI-тесты на XCUITest |
 | `tasks/` | брифы для параллельных агентов |
 | `sessions/` | журнал работы: промпты, решения, состояние |
 | `evidence/` | сохранённые выводы команд — доказательства для отчёта |
