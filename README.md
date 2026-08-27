@@ -37,6 +37,16 @@ cd Tools/IntegrationCheck && swift run IntegrationCheck
 # приложение
 xcodebuild -project Recon.xcodeproj -scheme Recon \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+
+# прогон по экранам на симуляторе: импорт → сводка → список → карточка → экспорт
+xcodebuild test -project Recon.xcodeproj -scheme Recon \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -only-testing:ReconUITests/ReconFlowUITests
+
+# хрупкие тесты системных диалогов — выключены по умолчанию
+TEST_RUNNER_RECON_FRAGILE_UI=1 xcodebuild test -project Recon.xcodeproj \
+  -scheme Recon -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -only-testing:ReconUITests/ReconSystemDialogUITests
 ```
 
 Запуск на симуляторе:
