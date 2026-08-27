@@ -368,7 +368,13 @@ private extension Reconciler {
     /// Отдельный случай для долей секунды нужен затем, что расхождение
     /// в этом случае есть, и написать про него «0 с» — значит соврать.
     static func humanDuration(_ interval: TimeInterval) -> String {
-        let seconds = Int(abs(interval).rounded())
+        // `Int(_:)` от слишком большого или нечислового значения — ловушка:
+        // не переполнение, а немедленное падение процесса. Дата приходит извне,
+        // через публичный контракт, поэтому «такого не бывает» здесь не аргумент.
+        // `Int(exactly:)` в тех же случаях возвращает nil и ничего не роняет.
+        guard let seconds = Int(exactly: abs(interval).rounded()) else {
+            return "разница не поддаётся измерению"
+        }
         if seconds == 0 { return "меньше секунды" }
         if seconds >= 60, seconds % 60 == 0 { return "\(seconds / 60) мин" }
         if seconds >= 60 { return "\(seconds / 60) мин \(seconds % 60) с" }

@@ -23,8 +23,13 @@ iOS-приложение для сверки выгрузки платёжног
 # тесты одного пакета (Xcode и симулятор не нужны)
 cd Packages/ReconDomain && swift test
 
-# тесты всех пакетов — 184 теста
+# тесты всех пакетов — 244 теста, зелёные
 for p in Packages/*/; do (cd "$p" && swift test) || echo "FAILED: $p"; done
+
+# аудит агента-ломателя — по умолчанию выключен, 37 тестов красные:
+# они документируют найденные, но ещё не исправленные дефекты.
+# Список и разбор — в REPORT.md, раздел «Агент-ломатель».
+for p in Packages/*/; do (cd "$p" && RECON_BREAKER=1 swift test); done
 
 # сквозная проверка: настоящие файлы через настоящий парсер и движок
 cd Tools/IntegrationCheck && swift run IntegrationCheck

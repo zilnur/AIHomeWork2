@@ -69,6 +69,10 @@ public struct CSVTransactionSource: TransactionSource {
         side: Side,
         dates: CSVDateParser
     ) -> RowOutcome {
+        if record.isUnterminatedQuote {
+            return .broken("кавычка открыта и не закрыта до конца файла")
+        }
+
         guard record.fields.count >= columns.requiredCount else {
             return .broken(
                 "не хватает колонок: нужно не меньше \(columns.requiredCount), "

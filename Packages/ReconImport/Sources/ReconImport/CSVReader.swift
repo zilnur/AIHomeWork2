@@ -143,6 +143,27 @@ enum CSVReader {
                 }
             }
 
+            if insideQuotes {
+                // Кавычка открылась и не закрылась до конца файла. Всё, что
+                // после неё, втянулось в буфер — включая следующие строки
+                // с их операциями. Молча отдать такую запись значит потерять
+                // деньги без следа, поэтому запись помечается битой, а разбор
+                // продолжается со следующей физической строки: по SPEC §2
+                // остальные строки обязаны разобраться.
+                let firstLineEnd = endOfLine(scalars, from: rawStart)
+                result.append(
+                    CSVRecord(
+                        line: startLine,
+                        fields: [],
+                        raw: string(scalars, rawStart..<firstLineEnd),
+                        isUnterminatedQuote: true
+                    )
+                )
+                index = firstLineEnd < scalars.count ? firstLineEnd + 1 : firstLineEnd
+                line = startLine + 1
+                continue
+            }
+
             fields.append(value(buffer, quoted: quoted))
             result.append(
                 CSVRecord(line: startLine, fields: fields, raw: string(scalars, rawStart..<index))
