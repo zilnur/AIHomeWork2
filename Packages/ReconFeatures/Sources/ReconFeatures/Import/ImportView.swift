@@ -26,7 +26,11 @@ public struct ImportView: View {
                     FailureBanner(message: message)
                 }
                 if model.hasIssues {
-                    IssuesSection(groups: model.issues, total: model.issueCount)
+                    IssuesSection(
+                        groups: model.issues,
+                        failures: model.failureCount,
+                        warnings: model.warningCount
+                    )
                 }
             }
             .padding(20)
@@ -154,13 +158,33 @@ struct FailureBanner: View {
 /// но человек должен увидеть, что часть данных не учтена.
 struct IssuesSection: View {
     let groups: [SideIssues]
-    let total: Int
+    let failures: Int
+    let warnings: Int
+
+    /// Отказ и предупреждение — разные вещи, и путать их нельзя:
+    /// отказавшая строка в сверку не попала, а предупреждённая попала.
+    private var headline: String {
+        switch (failures, warnings) {
+        case (0, let w): "Строк с предупреждением: \(w)"
+        case (let f, 0): "Не удалось разобрать строк: \(f)"
+        case (let f, let w): "Не разобрано строк: \(f), с предупреждением: \(w)"
+        }
+    }
+
+    private var explanation: String {
+        var parts: [String] = []
+        if failures > 0 { parts.append("Неразобранные строки в сверку не попали.") }
+        if warnings > 0 {
+            parts.append("Строки с предупреждением разобраны, но их стоит проверить глазами.")
+        }
+        return parts.joined(separator: " ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Не удалось разобрать строк: \(total)")
+            Text(headline)
                 .font(.headline)
-            Text("Эти строки в сверку не попали. Остальные разобраны.")
+            Text(explanation)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             ForEach(groups) { group in
@@ -169,7 +193,7 @@ struct IssuesSection: View {
                         .font(.subheadline.weight(.semibold))
                     ForEach(group.issues, id: \.self) { issue in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Строка \(issue.line): \(issue.reason)")
+                            Text("\(issue.severity.title) · строка \(issue.line): \(issue.reason)")
                                 .font(.callout)
                             Text(issue.raw)
                                 .font(.caption.monospaced())

@@ -59,7 +59,7 @@ struct MarkdownReportTests {
         #expect(markdown.contains("Все строки разобраны."))
     }
 
-    @Test("Ошибки разбора попадают в отчёт с номерами строк")
+    @Test("Ошибки разбора попадают в отчёт с номерами строк и уровнем")
     func issuesTable() {
         let issues = [
             SideIssues(
@@ -69,7 +69,32 @@ struct MarkdownReportTests {
             )
         ]
         let markdown = text(issues: issues)
-        #expect(markdown.contains("| Банк · bank.csv | 12 | Нет колонки currency | TX-9,10.00 |"))
+        #expect(markdown.contains(
+            "| Банк · bank.csv | Не разобрано | 12 | Нет колонки currency | TX-9,10.00 |"
+        ))
+    }
+
+    @Test("Предупреждение и отказ различимы в отчёте, отказ идёт первым")
+    func severitiesAreDistinguishable() throws {
+        let issues = [
+            SideIssues(
+                side: .gateway,
+                fileName: "gateway.csv",
+                issues: [
+                    ImportIssue(line: 5, reason: "многострочное поле", raw: "TX-5,...",
+                                severity: .warning),
+                    ImportIssue(line: 9, reason: "битая сумма", raw: "TX-9,..."),
+                ]
+            )
+        ]
+        let markdown = text(issues: issues)
+        #expect(markdown.contains("| Не разобрано | 9 |"))
+        #expect(markdown.contains("| Проверьте | 5 |"))
+
+        // Отказ важнее предупреждения, поэтому идёт выше в таблице.
+        let failureAt = try #require(markdown.range(of: "| Не разобрано | 9 |"))
+        let warningAt = try #require(markdown.range(of: "| Проверьте | 5 |"))
+        #expect(failureAt.lowerBound < warningAt.lowerBound)
     }
 
     @Test("Вертикальная черта из данных не ломает таблицу")

@@ -127,18 +127,23 @@ public struct MarkdownReport: Sendable {
 
     private func issuesSection(_ issues: [SideIssues]) -> [String] {
         let filled = issues.filter { !$0.issues.isEmpty }
-        var lines = ["## Ошибки разбора", ""]
+        var lines = ["## Замечания при разборе", ""]
         guard !filled.isEmpty else {
             lines.append("Все строки разобраны.")
             lines.append("")
             return lines
         }
-        lines.append("| Файл | Строка | Причина | Исходная строка |")
-        lines.append("|---|---|---|---|")
+        lines.append("| Файл | Уровень | Строка | Причина | Исходная строка |")
+        lines.append("|---|---|---|---|---|")
         for group in filled {
-            for issue in group.issues {
+            // Отказы идут первыми: строка, не попавшая в сверку, важнее строки,
+            // которую всего лишь стоит проверить.
+            let ordered = group.issues.filter { $0.severity == .failure }
+                        + group.issues.filter { $0.severity == .warning }
+            for issue in ordered {
                 lines.append(
-                    "| \(MarkdownEscaping.cell(group.title)) | \(issue.line) "
+                    "| \(MarkdownEscaping.cell(group.title)) "
+                    + "| \(MarkdownEscaping.cell(issue.severity.title)) | \(issue.line) "
                     + "| \(MarkdownEscaping.cell(issue.reason)) | \(MarkdownEscaping.cell(issue.raw)) |"
                 )
             }

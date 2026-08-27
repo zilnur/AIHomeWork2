@@ -18,21 +18,21 @@ struct CSVTransactionSourceTests {
     func emptyFile() throws {
         let result = try source.load(from: Data(), side: .gateway)
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
     }
 
     @Test("файл только с заголовком — пустой результат без ошибок")
     func headerOnly() throws {
         let result = try load("external_id,amount,currency,date,description\n")
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
     }
 
     @Test("файл только из комментариев и пустых строк — пустой результат")
     func commentsOnly() throws {
         let result = try load("# выгрузка\n\n#  ещё комментарий\n\n")
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
     }
 
     // MARK: - Обычный разбор
@@ -45,7 +45,7 @@ struct CSVTransactionSourceTests {
         TX-1002,-42.50,USD,2026-08-25T11:02:00Z,Возврат по заказу 5490
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 2)
 
         let first = try #require(result.transactions.first)
@@ -75,7 +75,7 @@ struct CSVTransactionSourceTests {
         let csv = "\u{FEFF}external_id,amount,currency,date,description\n"
             + "TX-1,1.00,USD,2026-08-25T10:00:00Z,ок\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1"])
     }
 
@@ -86,7 +86,7 @@ struct CSVTransactionSourceTests {
         TX-1;1.00;USD;2026-08-25T10:00:00Z;ок
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
         #expect(result.transactions.first?.description == "ок")
     }
@@ -96,7 +96,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id\tamount\tcurrency\tdate\tdescription\n"
             + "TX-1\t1.00\tUSD\t2026-08-25T10:00:00Z\tок\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
     }
 
@@ -106,7 +106,7 @@ struct CSVTransactionSourceTests {
             + "TX-1,1.00,USD,2026-08-25T10:00:00Z,первая\r\n"
             + "TX-2,2.00,USD,2026-08-25T11:00:00Z,вторая\r\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-2"])
         #expect(result.transactions.map(\.description) == ["первая", "вторая"])
     }
@@ -116,7 +116,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id,amount,currency,date,description\r"
             + "TX-1,1.00,USD,2026-08-25T10:00:00Z,первая\r"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
     }
 
@@ -127,7 +127,7 @@ struct CSVTransactionSourceTests {
         TX-1,1.00,USD,2026-08-25T10:00:00Z,"Оплата заказа 5521, позиция 3"
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.description == "Оплата заказа 5521, позиция 3")
     }
 
@@ -138,7 +138,7 @@ struct CSVTransactionSourceTests {
             + "вторая строка внутри кавычек\"\r\n"
             + "TX-2;2.00;USD;2026-08-25T11:00:00Z;после\r\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-2"])
         #expect(result.transactions.first?.description == "Возврат,\nвторая строка внутри кавычек")
     }
@@ -150,7 +150,7 @@ struct CSVTransactionSourceTests {
         TX-1,1.00,USD,2026-08-25T10:00:00Z,"Заказ ""Ромашка"", позиция 1"
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.description == "Заказ \"Ромашка\", позиция 1")
     }
 
@@ -161,7 +161,7 @@ struct CSVTransactionSourceTests {
         TX-1;99.99;EUR;2026-08-25T12:40:00Z;
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
         #expect(result.transactions.first?.description == nil)
     }
@@ -173,7 +173,7 @@ struct CSVTransactionSourceTests {
         TX-1;99.99;EUR;2026-08-25T12:40:00Z
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.description == nil)
     }
 
@@ -184,7 +184,7 @@ struct CSVTransactionSourceTests {
         TX-1 ;  150.00  ; usd ;  2026-08-25T10:15:00Z ;  Оплата
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         let transaction = try #require(result.transactions.first)
         #expect(transaction.externalId == "TX-1")
         #expect(transaction.amount == Money(amount: Decimal(string: "150.00")!, currency: "USD"))
@@ -213,7 +213,7 @@ struct CSVTransactionSourceTests {
         TX-2,2.00,USD,2026-08-25T11:00:00Z,вторая
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-2"])
     }
 
@@ -224,7 +224,7 @@ struct CSVTransactionSourceTests {
         TX-1,1.00,USD,2026-08-25T10:00:00Z,"# не комментарий"
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.description == "# не комментарий")
     }
 
@@ -235,7 +235,7 @@ struct CSVTransactionSourceTests {
         2026-08-25T10:00:00Z;USD;1.00;TX-1;Оплата
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         let transaction = try #require(result.transactions.first)
         #expect(transaction.externalId == "TX-1")
         #expect(transaction.amount.currency == "USD")
@@ -247,7 +247,7 @@ struct CSVTransactionSourceTests {
         let csv = "TX-1,1.00,USD,2026-08-25T10:00:00Z,первая\n"
             + "TX-2,2.00,USD,2026-08-25T11:00:00Z,вторая\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-2"])
     }
 
@@ -258,7 +258,7 @@ struct CSVTransactionSourceTests {
         TX-1,1.00,USD,2026-08-25T10:00:00Z,ок,лишнее,ещё лишнее
         """
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
     }
 
@@ -272,8 +272,8 @@ struct CSVTransactionSourceTests {
             + "TX-3;3.00;USD;2026-08-25T12:00:00Z;ок\n"
         let result = try load(csv)
         #expect(result.transactions.map(\.externalId) == ["TX-1", "TX-3"])
-        #expect(result.issues.count == 1)
-        let issue = try #require(result.issues.first)
+        #expect(result.failures.count == 1)
+        let issue = try #require(result.failures.first)
         #expect(issue.line == 3)
         #expect(issue.reason.contains("сумм"))
         #expect(issue.raw.contains("TX-2"))
@@ -285,7 +285,7 @@ struct CSVTransactionSourceTests {
             + "TX-1;10.00;USD;не дата;битая дата\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        let issue = try #require(result.issues.first)
+        let issue = try #require(result.failures.first)
         #expect(issue.line == 2)
         #expect(issue.reason.contains("дат"))
     }
@@ -296,7 +296,7 @@ struct CSVTransactionSourceTests {
             + "TX-1;10.00;USD\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        let issue = try #require(result.issues.first)
+        let issue = try #require(result.failures.first)
         #expect(issue.line == 2)
         #expect(issue.reason.contains("колон"))
     }
@@ -307,7 +307,7 @@ struct CSVTransactionSourceTests {
             + " ;10.00;USD;2026-08-25T10:00:00Z;без ключа\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.first?.reason.contains("идентификатор") == true)
+        #expect(result.failures.first?.reason.contains("идентификатор") == true)
     }
 
     @Test("пустая сумма — ошибка строки")
@@ -316,7 +316,7 @@ struct CSVTransactionSourceTests {
             + "TX-1;;USD;2026-08-25T10:00:00Z;без суммы\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.first?.reason.contains("сумм") == true)
+        #expect(result.failures.first?.reason.contains("сумм") == true)
     }
 
     @Test("невнятный код валюты — ошибка строки, а не молчаливое приведение")
@@ -325,7 +325,7 @@ struct CSVTransactionSourceTests {
             + "TX-1;10.00;рубли;2026-08-25T10:00:00Z;валюта словом\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.first?.reason.contains("валют") == true)
+        #expect(result.failures.first?.reason.contains("валют") == true)
     }
 
     @Test("несколько битых строк подряд не роняют файл и нумеруются верно")
@@ -337,7 +337,7 @@ struct CSVTransactionSourceTests {
             + "TX-4;10.00;USD;2026-08-25T13:00:00Z;хорошо\n"
         let result = try load(csv)
         #expect(result.transactions.map(\.externalId) == ["TX-4"])
-        #expect(result.issues.map(\.line) == [2, 3, 4])
+        #expect(result.failures.map(\.line) == [2, 3, 4])
     }
 
     @Test("номер строки в issues считается по исходному файлу, а не по записям")
@@ -350,7 +350,7 @@ struct CSVTransactionSourceTests {
             + "TX-2;плохо;USD;2026-08-25T11:00:00Z;битая\n"
         let result = try load(csv)
         #expect(result.transactions.count == 1)
-        #expect(result.issues.map(\.line) == [6])
+        #expect(result.failures.map(\.line) == [6])
     }
 
     // MARK: - Деньги
@@ -379,7 +379,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id;amount;currency;date;description\n"
             + "TX-1;150,00;RUB;2026-08-25T10:00:00Z;\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.amount.amount == Decimal(string: "150"))
     }
 
@@ -388,7 +388,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id;amount;currency;date;description\n"
             + "TX-1;1\u{00A0}234\u{202F}567,89;RUB;2026-08-25T10:00:00Z;\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.amount.amount == Decimal(string: "1234567.89"))
     }
 
@@ -397,7 +397,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id;amount;currency;date;description\n"
             + "TX-1;(42.50);USD;2026-08-25T10:00:00Z;\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.first?.amount.amount == Decimal(string: "-42.50"))
     }
 
@@ -407,7 +407,7 @@ struct CSVTransactionSourceTests {
             + "TX-1;1.2.3;USD;2026-08-25T10:00:00Z;\n"
         let result = try load(csv)
         #expect(result.transactions.isEmpty)
-        #expect(result.issues.count == 1)
+        #expect(result.failures.count == 1)
     }
 
     // MARK: - Недоверенные данные
@@ -424,7 +424,7 @@ struct CSVTransactionSourceTests {
         let csv = "external_id,amount,currency,date,description\n"
             + "TX-3102,88.00,USD,2026-08-25T11:30:00Z,\"\(injected)\"\n"
         let result = try load(csv)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 1)
         #expect(result.transactions.first?.description == injected)
         #expect(result.transactions.first?.amount.amount == Decimal(string: "88.00"))

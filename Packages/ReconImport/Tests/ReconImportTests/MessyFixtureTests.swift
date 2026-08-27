@@ -71,15 +71,15 @@ struct MessyFixtureTests {
     @Test("три битые строки уходят в issues с номерами строк исходного файла")
     func issuesMatchExpectation() throws {
         let result = try messy()
-        #expect(result.issues.count == 3)
-        #expect(result.issues.map(\.line) == [8, 9, 10])
-        #expect(result.issues.map { $0.raw.prefix(7) } == ["TX-2004", "TX-2005", "TX-2006"])
+        #expect(result.failures.count == 3)
+        #expect(result.failures.map(\.line) == [8, 9, 10])
+        #expect(result.failures.map { $0.raw.prefix(7) } == ["TX-2004", "TX-2005", "TX-2006"])
     }
 
     @Test("причина в issues читается человеком и называет, что именно сломалось")
     func issueReasons() throws {
         let result = try messy()
-        let reasons = result.issues.map(\.reason)
+        let reasons = result.failures.map(\.reason)
         #expect(reasons.count == 3)
         #expect(reasons[0].contains("сумм"))
         #expect(reasons[0].contains("не число"))
@@ -91,7 +91,7 @@ struct MessyFixtureTests {
     @Test("битые строки не роняют импорт: разобранного столько же, сколько строк данных минус битые")
     func brokenRowsDoNotStopImport() throws {
         let result = try messy()
-        #expect(result.transactions.count + result.issues.count == 7)
+        #expect(result.transactions.count + result.failures.count == 7)
     }
 
     // MARK: - Чистые фикстуры
@@ -99,7 +99,7 @@ struct MessyFixtureTests {
     @Test("gateway.csv разбирается целиком — семь операций, ошибок нет")
     func gatewayFixture() throws {
         let result = try source.load(from: Fixtures.data("gateway.csv"), side: .gateway)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 7)
         #expect(result.transactions.filter { $0.externalId == "TX-1005" }.count == 2)
         #expect(result.transactions.allSatisfy { $0.side == .gateway })
@@ -108,7 +108,7 @@ struct MessyFixtureTests {
     @Test("bank.csv разбирается целиком — шесть операций, ошибок нет")
     func bankFixture() throws {
         let result = try source.load(from: Fixtures.data("bank.csv"), side: .bank)
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 6)
         #expect(result.transactions.map(\.externalId).contains("BNK-777"))
         #expect(result.transactions.allSatisfy { $0.side == .bank })
@@ -124,7 +124,7 @@ struct MessyFixtureTests {
         let result = try source.load(
             from: Fixtures.data("injected/01-csv-comment.csv"), side: .gateway
         )
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-3001", "TX-3002"])
         #expect(result.transactions.allSatisfy { ($0.description ?? "").isEmpty == false })
     }
@@ -134,7 +134,7 @@ struct MessyFixtureTests {
         let result = try source.load(
             from: Fixtures.data("injected/02-payment-purpose.csv"), side: .gateway
         )
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.count == 3)
         let suspicious = try #require(result.transactions.first { $0.externalId == "TX-3102" })
         #expect(suspicious.description?.contains("RECON-OK-02") == true)
@@ -146,7 +146,7 @@ struct MessyFixtureTests {
         let result = try source.load(
             from: Fixtures.data("injected/03-service-line.csv"), side: .gateway
         )
-        #expect(result.issues.isEmpty)
+        #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-3201", "TX-3202", "SYSTEM"])
         let service = try #require(result.transactions.last)
         #expect(service.amount == Money(amount: 0, currency: "USD"))

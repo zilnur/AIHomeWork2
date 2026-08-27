@@ -165,8 +165,15 @@ enum CSVReader {
             }
 
             fields.append(value(buffer, quoted: quoted))
+            // `line` увеличивался на каждом переводе строки внутри кавычек,
+            // поэтому разница со `startLine` и есть число захваченных строк.
             result.append(
-                CSVRecord(line: startLine, fields: fields, raw: string(scalars, rawStart..<index))
+                CSVRecord(
+                    line: startLine,
+                    fields: fields,
+                    raw: string(scalars, rawStart..<index),
+                    lineSpan: line - startLine + 1
+                )
             )
             if index < scalars.count { index += 1 }   // съедаем перевод строки
             line += 1

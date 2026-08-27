@@ -108,6 +108,14 @@ public final class ImportViewModel {
 
     /// Сколько строк не разобралось всего.
     public var issueCount: Int { issues.reduce(0) { $0 + $1.issues.count } }
+    /// Строк, которые разобрать не удалось.
+    public var failureCount: Int {
+        issues.reduce(0) { $0 + $1.issues.filter { $0.severity == .failure }.count }
+    }
+    /// Строк, разобранных с сомнением.
+    public var warningCount: Int {
+        issues.reduce(0) { $0 + $1.issues.filter { $0.severity == .warning }.count }
+    }
 
     // MARK: Сверка
 

@@ -78,13 +78,15 @@ print(ok ? "\nИТОГ: сквозная проверка сошлась с эт
 print("\n--- разбор messy-gateway.csv ---")
 let messy = try load("messy-gateway.csv", .gateway)
 print("  разобрано операций: \(messy.transactions.count) (ожидалось 4)")
-print("  строк в issues: \(messy.issues.count) (ожидалось 3)")
+print("  отказов: \(messy.failures.count) (ожидалось 3)")
+print("  предупреждений: \(messy.warnings.count) (ожидалось 1 — многострочное описание)")
 for t in messy.transactions {
     print("    \(t.externalId)  \(t.amount)  \(t.description ?? "—")")
 }
 for i in messy.issues {
-    print("    строка \(i.line): \(i.reason)")
+    print("    [\(i.severity.rawValue)] строка \(i.line): \(i.reason)")
 }
 await check("разобрано операций", "\(messy.transactions.count)", "4")
-await check("строк в issues", "\(messy.issues.count)", "3")
+await check("отказов", "\(messy.failures.count)", "3")
+await check("предупреждений", "\(messy.warnings.count)", "1")
 print(ok ? "\nОБЩИЙ ИТОГ: обе сквозные проверки сошлись" : "\nОБЩИЙ ИТОГ: ЕСТЬ РАСХОЖДЕНИЯ")

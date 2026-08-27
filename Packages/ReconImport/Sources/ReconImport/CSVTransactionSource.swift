@@ -48,6 +48,25 @@ public struct CSVTransactionSource: TransactionSource {
             switch Self.outcome(for: record, columns: columns, side: side, dates: dates) {
             case .parsed(let transaction):
                 transactions.append(transaction)
+                // Запись, растянутая на несколько строк, законна: перевод
+                // строки внутри кавычек разрешён спецификацией. Но она
+                // неотличима от сбежавшей кавычки, проглотившей следующие
+                // операции, — а молча потерять деньги хуже, чем лишний раз
+                // предупредить. Операция при этом остаётся в результате.
+                if record.lineSpan > 1 {
+                    let last = record.line + record.lineSpan - 1
+                    issues.append(
+                        ImportIssue(
+                            line: record.line,
+                            reason: "запись занимает строки \(record.line)–\(last): "
+                                  + "перевод строки внутри кавычек. Если кавычка закрыта "
+                                  + "не там, где нужно, операции из этих строк попали "
+                                  + "в описание — проверьте",
+                            raw: record.raw,
+                            severity: .warning
+                        )
+                    )
+                }
             case .broken(let reason):
                 issues.append(ImportIssue(line: record.line, reason: reason, raw: record.raw))
             }
