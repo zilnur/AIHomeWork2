@@ -20,14 +20,14 @@ struct FormattingTests {
 
     @Test("Ноль показывается с копейками, а не пустотой")
     func zeroAmount() {
-        #expect(amounts.string(for: Money.zero("RUB")) == "0,00 RUB")
+        #expect(amounts.string(for: Money.literal(0, "RUB")) == "0,00 RUB")
     }
 
     @Test("Дельта показывается со знаком в обе стороны")
     func signedDelta() {
         #expect(amounts.signedString(for: Fixtures.money("99.99", "EUR")) == "+99,99 EUR")
         #expect(amounts.signedString(for: Fixtures.money("-0.50", "USD")) == "-0,50 USD")
-        #expect(amounts.signedString(for: Money.zero("USD")) == "0,00 USD")
+        #expect(amounts.signedString(for: Money.literal(0, "USD")) == "0,00 USD")
     }
 
     @Test("Длинный дробный хвост не обрезается — неявного округления быть не должно")

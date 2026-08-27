@@ -103,8 +103,8 @@ struct BreakerMoneyTests {
 
     @Test("Money с NaN внутри «равен» любой сумме — сравнение врёт")
     func nanMoneyComparesAsLess() throws {
-        let nan = Money(amount: Decimal.nan, currency: "USD")
-        let hundred = Money(amount: 100, currency: "USD")
+        let nan = Money.literal(Decimal.nan, "USD")
+        let hundred = Money.literal(100, "USD")
         let forward = try nan.compare(to: hundred)
         let backward = try hundred.compare(to: nan)
         // Осмысленного порядка нет, но обратные сравнения обязаны быть согласованы.
@@ -293,7 +293,7 @@ struct BreakerDateTests {
         let gateway = [
             Transaction(
                 externalId: "TX-1",
-                amount: Money(amount: 100, currency: "USD"),
+                amount: Money.literal(100, "USD"),
                 date: Date(timeIntervalSinceReferenceDate: 1e300),
                 side: .gateway
             )
@@ -309,7 +309,7 @@ struct BreakerDateTests {
         let gateway = [
             Transaction(
                 externalId: "TX-1",
-                amount: Money(amount: 100, currency: "USD"),
+                amount: Money.literal(100, "USD"),
                 date: .distantPast,
                 side: .gateway
             )
@@ -317,7 +317,7 @@ struct BreakerDateTests {
         let bank = [
             Transaction(
                 externalId: "TX-1",
-                amount: Money(amount: 100, currency: "USD"),
+                amount: Money.literal(100, "USD"),
                 date: .distantFuture,
                 side: .bank
             )
@@ -392,7 +392,7 @@ struct BreakerCurrencyTests {
 
     @Test("Пустой код валюты принимается молча")
     func emptyCurrencyAccepted() throws {
-        let money = Money(amount: 100, currency: "")
+        let money = Money.literal(100, "")
         // ISO 4217 — три буквы. Пустая строка валютой не является.
         #expect(money.currency.count == 3, "принят код валюты «\(money.currency)»")
     }

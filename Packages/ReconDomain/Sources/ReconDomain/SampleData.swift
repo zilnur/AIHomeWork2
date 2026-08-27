@@ -5,6 +5,15 @@ import Foundation
 /// Только для разработки и SwiftUI-превью. В расчётах и тестах правил
 /// использовать не нужно — тесты строят свои данные явно.
 public enum SampleData {
+    /// Демонстрационная сумма.
+    ///
+    /// `try!` здесь уместен и безопасен: значения записаны рядом, в этом же
+    /// файле, и заведомо корректны. Если кто-то испортит их при правке —
+    /// падение произойдёт сразу и громко, а не уедет в демоданные.
+    private static func money(_ amount: String, _ currency: String) -> Money {
+        Money.literal(Decimal(string: amount)!, currency)
+    }
+
     public static func date(_ iso: String) -> Date {
         let formatter = ISO8601DateFormatter()
         return formatter.date(from: iso) ?? Date(timeIntervalSince1970: 0)
@@ -13,21 +22,21 @@ public enum SampleData {
     public static let gateway: [Transaction] = [
         Transaction(
             externalId: "TX-1001",
-            amount: Money(amount: Decimal(string: "150.00")!, currency: "USD"),
+            amount: money("150.00", "USD"),
             date: date("2026-08-25T10:15:00Z"),
             description: "Оплата заказа 5521",
             side: .gateway
         ),
         Transaction(
             externalId: "TX-1002",
-            amount: Money(amount: Decimal(string: "-42.50")!, currency: "USD"),
+            amount: money("-42.50", "USD"),
             date: date("2026-08-25T11:02:00Z"),
             description: "Возврат по заказу 5490",
             side: .gateway
         ),
         Transaction(
             externalId: "TX-1003",
-            amount: Money(amount: Decimal(string: "99.99")!, currency: "EUR"),
+            amount: money("99.99", "EUR"),
             date: date("2026-08-25T12:40:00Z"),
             description: "Оплата заказа 5530",
             side: .gateway
@@ -37,14 +46,14 @@ public enum SampleData {
     public static let bank: [Transaction] = [
         Transaction(
             externalId: "TX-1001",
-            amount: Money(amount: Decimal(string: "150.00")!, currency: "USD"),
+            amount: money("150.00", "USD"),
             date: date("2026-08-25T10:17:00Z"),
             description: "ORDER 5521",
             side: .bank
         ),
         Transaction(
             externalId: "TX-1002",
-            amount: Money(amount: Decimal(string: "-42.00")!, currency: "USD"),
+            amount: money("-42.00", "USD"),
             date: date("2026-08-25T11:02:00Z"),
             description: "REFUND 5490",
             side: .bank

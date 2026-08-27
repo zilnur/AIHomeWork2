@@ -12,7 +12,7 @@ struct MoneyTests {
         let a = try Money(amountString: "0.1", currency: "USD")
         let b = try Money(amountString: "0.2", currency: "USD")
         let sum = try a.adding(b)
-        #expect(sum == Money(amount: Decimal(string: "0.3")!, currency: "USD"))
+        #expect(sum == Money.literal(Decimal(string: "0.3")!, "USD"))
     }
 
     @Test("Копейки не теряются при вычитании")
@@ -64,18 +64,18 @@ struct MoneyTests {
 
     @Test("Код валюты приводится к верхнему регистру")
     func normalizesCurrency() {
-        #expect(Money(amount: 1, currency: "usd").currency == "USD")
+        #expect(Money.literal(1, "usd").currency == "USD")
     }
 
     @Test("Одинаковая сумма в разных валютах — не равна")
     func differentCurrenciesNotEqual() {
-        #expect(Money(amount: 1, currency: "USD") != Money(amount: 1, currency: "EUR"))
+        #expect(Money.literal(1, "USD") != Money.literal(1, "EUR"))
     }
 
     @Test("Сложение разных валют — ошибка, а не ноль")
     func addingDifferentCurrenciesThrows() {
-        let usd = Money(amount: 1, currency: "USD")
-        let eur = Money(amount: 1, currency: "EUR")
+        let usd = Money.literal(1, "USD")
+        let eur = Money.literal(1, "EUR")
         #expect(throws: MoneyError.currencyMismatch("USD", "EUR")) {
             try usd.adding(eur)
         }
@@ -83,8 +83,8 @@ struct MoneyTests {
 
     @Test("Вычитание разных валют — ошибка")
     func subtractingDifferentCurrenciesThrows() {
-        let usd = Money(amount: 1, currency: "USD")
-        let eur = Money(amount: 1, currency: "EUR")
+        let usd = Money.literal(1, "USD")
+        let eur = Money.literal(1, "EUR")
         #expect(throws: MoneyError.currencyMismatch("USD", "EUR")) {
             try usd.subtracting(eur)
         }
@@ -92,8 +92,8 @@ struct MoneyTests {
 
     @Test("Упорядочивание разных валют — ошибка")
     func comparingDifferentCurrenciesThrows() {
-        let usd = Money(amount: 1, currency: "USD")
-        let eur = Money(amount: 2, currency: "EUR")
+        let usd = Money.literal(1, "USD")
+        let eur = Money.literal(2, "EUR")
         #expect(throws: MoneyError.currencyMismatch("USD", "EUR")) {
             try usd.compare(to: eur)
         }
@@ -103,7 +103,7 @@ struct MoneyTests {
 
     @Test("Ноль, минус и модуль")
     func zeroAndNegative() throws {
-        let zero = Money.zero("RUB")
+        let zero = Money.literal(0, "RUB")
         #expect(zero.amount == 0)
 
         let negative = try Money(amountString: "-0.01", currency: "RUB")

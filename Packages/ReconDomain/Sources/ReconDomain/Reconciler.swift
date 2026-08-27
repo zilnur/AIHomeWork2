@@ -24,11 +24,33 @@ public struct Reconciler: ReconciliationEngine {
 
     public init() {}
 
+    /// Операция обязана честно называть свою сторону.
+    ///
+    /// Иначе банковскую запись можно подать как шлюзовую, и сверка честно
+    /// сойдётся сама с собой.
+    private static func requireSide(_ side: Side, in transactions: [Transaction]) throws {
+        for transaction in transactions where transaction.side != side {
+            throw ReconciliationError.sideMismatch(
+                expected: side,
+                got: transaction.side,
+                externalId: transaction.externalId
+            )
+        }
+    }
+
     public func reconcile(
         gateway: [Transaction],
         bank: [Transaction],
         options: ReconciliationOptions
     ) throws -> ReconciliationResult {
+        // Настройки и вход приходят извне — проверяем до начала работы.
+        let tolerance = options.timeTolerance
+        guard tolerance.isFinite, tolerance >= 0 else {
+            throw ReconciliationError.invalidTolerance(tolerance)
+        }
+        try Self.requireSide(.gateway, in: gateway)
+        try Self.requireSide(.bank, in: bank)
+
         var discrepancies: [Discrepancy] = []
 
         // Шаг 0. Дубли внутри каждой стороны.
@@ -236,17 +258,28 @@ private extension Reconciler {
     ) throws -> [FallbackCandidate] {
         var candidates: [FallbackCandidate] = []
 
+        // Раскладываем банковскую сторону по сумме заранее.
+        //
+        // Полный перебор «каждая с каждой» был квадратичным: на дне в пять
+        // тысяч операций с каждой стороны это 25 миллионов пар, двенадцать
+        // секунд и почти гигабайт памяти — на iOS процесс просто убивают.
+        // Раскладка по сумме отсекает несовпадающие сразу: пары строятся
+        // только внутри одной корзины, и стоимость становится линейной
+        // по числу настоящих кандидатов, а не по произведению сторон.
+        //
+        // Ключ — `Money` целиком: он несёт и валюту, поэтому разные валюты
+        // расходятся по разным корзинам и никогда не сравниваются.
+        var byAmount: [Money: [Int]] = [:]
+        byAmount.reserveCapacity(bankIndices.count)
+        for bankIndex in bankIndices {
+            byAmount[bank[bankIndex].amount, default: []].append(bankIndex)
+        }
+
         for gatewayIndex in gatewayIndices {
             let gatewayTransaction = gateway[gatewayIndex]
-            for bankIndex in bankIndices {
+            guard let bucket = byAmount[gatewayTransaction.amount] else { continue }
+            for bankIndex in bucket {
                 let bankTransaction = bank[bankIndex]
-                // Разные валюты не сравниваются: это не «почти пара», а другая валюта.
-                guard gatewayTransaction.amount.currency == bankTransaction.amount.currency else {
-                    continue
-                }
-                guard try gatewayTransaction.amount.compare(to: bankTransaction.amount) == .orderedSame else {
-                    continue
-                }
                 let distance = abs(bankTransaction.date.timeIntervalSince(gatewayTransaction.date))
                 guard distance <= tolerance else { continue }
                 candidates.append(
@@ -324,12 +357,12 @@ private extension Reconciler {
 
         for transaction in gateway {
             let currency = transaction.amount.currency
-            let running = totals[currency] ?? Money.zero(currency)
+            let running = try totals[currency] ?? Money.zero(currency)
             totals[currency] = try running.adding(transaction.amount)
         }
         for transaction in bank {
             let currency = transaction.amount.currency
-            let running = totals[currency] ?? Money.zero(currency)
+            let running = try totals[currency] ?? Money.zero(currency)
             totals[currency] = try running.subtracting(transaction.amount)
         }
 

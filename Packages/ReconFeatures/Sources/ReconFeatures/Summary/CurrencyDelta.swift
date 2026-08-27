@@ -15,7 +15,15 @@ public struct CurrencyDelta: Identifiable, Hashable, Sendable {
         self.amount = amount
     }
 
-    public var money: Money { Money(amount: amount, currency: currency) }
+    /// Сумма для показа.
+    ///
+    /// Значение приходит из уже посчитанной сводки, где валюта проверена
+    /// при создании операций, поэтому здесь не может быть некорректной.
+    /// Если всё же оказалась — показываем ноль, а не роняем экран.
+    public var money: Money {
+        (try? Money(amount: amount, currency: currency))
+            ?? (try? Money(amount: 0, currency: "XXX"))!
+    }
 
     /// Сошлось ли по этой валюте.
     public var isBalanced: Bool { amount == 0 }

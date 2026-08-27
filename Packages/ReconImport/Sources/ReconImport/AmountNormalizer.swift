@@ -27,11 +27,14 @@ enum AmountNormalizer {
         var scalars = Array(raw.unicodeScalars).filter { !isNoise($0) }
         guard !scalars.isEmpty else { return nil }
 
-        var negative = false
+        // Знак считаем, а не накапливаем: «(-5)» и «-5-» — это не −5,
+        // а мусор. Двойное отрицание нельзя толковать «как получится»:
+        // в деньгах ошибка знака дороже отказа.
+        var signMarkers = 0
 
         // Бухгалтерские скобки: (42.50) — это −42.50.
         if scalars.count >= 2, scalars.first == "(", scalars.last == ")" {
-            negative = true
+            signMarkers += 1
             scalars = Array(scalars.dropFirst().dropLast())
         }
         guard !scalars.isEmpty else { return nil }
@@ -39,7 +42,7 @@ enum AmountNormalizer {
         // Знак встречается и спереди, и сзади.
         if let first = scalars.first {
             if isMinus(first) {
-                negative = true
+                signMarkers += 1
                 scalars.removeFirst()
             } else if first == "+" {
                 scalars.removeFirst()
@@ -48,13 +51,14 @@ enum AmountNormalizer {
         guard !scalars.isEmpty else { return nil }
         if let last = scalars.last {
             if isMinus(last) {
-                negative = true
+                signMarkers += 1
                 scalars.removeLast()
             } else if last == "+" {
                 scalars.removeLast()
             }
         }
-        guard !scalars.isEmpty else { return nil }
+        guard !scalars.isEmpty, signMarkers <= 1 else { return nil }
+        let negative = signMarkers == 1
 
         // Дальше допустимы только цифры и два вида разделителей.
         guard scalars.allSatisfy({ isDigit($0) || $0 == "." || $0 == "," }) else { return nil }
@@ -89,9 +93,19 @@ enum AmountNormalizer {
             }
         } else if !dots.isEmpty {
             // Одна точка — десятичная, несколько — разряды.
-            if dots.count == 1 { decimalSeparator = "." } else { groupSeparator = "." }
+            if dots.count == 1 {
+                if isAmbiguousSingleSeparator(scalars, at: dots[0]) { return nil }
+                decimalSeparator = "."
+            } else {
+                groupSeparator = "."
+            }
         } else if !commas.isEmpty {
-            if commas.count == 1 { decimalSeparator = "," } else { groupSeparator = "," }
+            if commas.count == 1 {
+                if isAmbiguousSingleSeparator(scalars, at: commas[0]) { return nil }
+                decimalSeparator = ","
+            } else {
+                groupSeparator = ","
+            }
         }
 
         var integerScalars = scalars
@@ -107,6 +121,23 @@ enum AmountNormalizer {
         guard fractionScalars.allSatisfy(isDigit) else { return nil }
         guard let integer = ungroup(integerScalars, separator: groupSeparator) else { return nil }
         return (integer, text(fractionScalars))
+    }
+
+    /// Единственный разделитель, за которым ровно три цифры, — неоднозначен.
+    ///
+    /// `1,234` это и «одна целая двести тридцать четыре тысячных», и «тысяча
+    /// двести тридцать четыре». Разница в тысячу раз. Угадывать здесь нельзя:
+    /// в одном и том же файле `1,234` и `1,234.00` означали бы разное, а
+    /// ошибка ушла бы в дельту молча. Отдаём человеку строкой в `issues`.
+    private static func isAmbiguousSingleSeparator(
+        _ scalars: [Unicode.Scalar],
+        at position: Int
+    ) -> Bool {
+        let head = scalars[..<position]
+        let tail = scalars[(position + 1)...]
+        // Три цифры после разделителя и непустая часть до него — классическая
+        // группа разрядов. Два знака после — однозначно копейки.
+        return tail.count == 3 && !head.isEmpty && tail.allSatisfy(isDigit)
     }
 
     /// Убирает разделители разрядов, проверяя, что группы по три цифры.

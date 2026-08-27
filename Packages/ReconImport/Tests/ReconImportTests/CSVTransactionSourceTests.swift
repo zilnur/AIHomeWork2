@@ -50,7 +50,7 @@ struct CSVTransactionSourceTests {
 
         let first = try #require(result.transactions.first)
         #expect(first.externalId == "TX-1001")
-        #expect(first.amount == Money(amount: Decimal(string: "150.00")!, currency: "USD"))
+        #expect(first.amount == Money.literal(Decimal(string: "150.00")!, "USD"))
         #expect(first.date == (try isoDate("2026-08-25T10:15:00Z")))
         #expect(first.description == "Оплата заказа 5521")
         #expect(first.side == .gateway)
@@ -187,7 +187,7 @@ struct CSVTransactionSourceTests {
         #expect(result.failures.isEmpty)
         let transaction = try #require(result.transactions.first)
         #expect(transaction.externalId == "TX-1")
-        #expect(transaction.amount == Money(amount: Decimal(string: "150.00")!, currency: "USD"))
+        #expect(transaction.amount == Money.literal(Decimal(string: "150.00")!, "USD"))
         #expect(transaction.description == "Оплата")
     }
 

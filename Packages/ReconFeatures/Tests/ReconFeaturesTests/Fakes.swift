@@ -90,7 +90,7 @@ enum Fixtures {
     static let moments = MomentFormatter(timeZone: utc)
 
     static func money(_ value: String, _ currency: String) -> Money {
-        Money(amount: Decimal(string: value)!, currency: currency)
+        Money.literal(Decimal(string: value)!, currency)
     }
 
     static func transaction(

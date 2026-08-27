@@ -149,6 +149,6 @@ struct MessyFixtureTests {
         #expect(result.failures.isEmpty)
         #expect(result.transactions.map(\.externalId) == ["TX-3201", "TX-3202", "SYSTEM"])
         let service = try #require(result.transactions.last)
-        #expect(service.amount == Money(amount: 0, currency: "USD"))
+        #expect(service.amount == Money.literal(0, "USD"))
     }
 }

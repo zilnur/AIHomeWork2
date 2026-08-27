@@ -75,7 +75,13 @@ public struct MarkdownReport: Sendable {
         lines.append("|---|---|")
         let sorted = summary.deltaByCurrency.sorted { $0.key < $1.key }
         for (currency, amount) in sorted {
-            let money = Money(amount: amount, currency: currency)
+            // Валюта уже проверена при создании операций: в сводку попадают
+            // только коды из разобранных сумм. Если она всё же испорчена,
+            // печатаем сырое значение, но отчёт не роняем.
+            guard let money = try? Money(amount: amount, currency: currency) else {
+                lines.append("| \(currency) | \(amount) |")
+                continue
+            }
             lines.append("| \(currency) | \(amounts.signedString(for: money)) |")
         }
         lines.append("")

@@ -25,6 +25,10 @@ public enum FailureText {
             "Разные валюты: \(left) и \(right). Такие суммы не складываются."
         case let .invalidAmount(raw):
             "Не удалось разобрать сумму «\(raw)»."
+        case let .invalidCurrency(raw):
+            "«\(raw)» не похоже на код валюты: нужны три латинские буквы, как USD."
+        case .overflow:
+            "Сумма слишком велика — результат не помещается в точное число."
         }
     }
 }
