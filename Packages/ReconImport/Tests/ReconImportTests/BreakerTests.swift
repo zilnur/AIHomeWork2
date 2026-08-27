@@ -153,31 +153,32 @@ struct BreakerAmountTests {
 @Suite("Breaker · кодировки", .enabled(if: breakerEnabled))
 struct BreakerEncodingTests {
 
-    @Test("Обрезанный многобайтовый символ не даёт ошибки — файл читается как CP1251")
-    func truncatedUTF8FallsBackSilently() throws {
-        var bytes = Array(header.utf8)
-        bytes += Array("TX-1,100.00,USD,2026-08-25T10:00:00Z,Оплата".utf8)
-        bytes.removeLast()                    // обрываем последний символ по середине
-        bytes += Array("\n".utf8)
-        let result = try load(Data(bytes))
-        let description = result.transactions.first?.description ?? ""
-        // Ожидание: либо ошибка кодировки, либо корректный текст.
-        // Факт: текст читается как Windows-1251 и превращается в кракозябры.
-        #expect(
-            description.hasPrefix("Оплат"),
-            "description пришёл как «\(description)»"
-        )
+    @Test("Обрезанный UTF-8 — ошибка кодировки, а не молчаливый CP1251")
+    func truncatedUTF8Rejected() throws {
+        // Файл обязан кончаться многобайтовым символом, иначе отрезание
+        // последнего байта просто уберёт перевод строки и ничего не испортит.
+        let good = header + "TX-1,100.00,USD,2026-08-25T10:00:00Z,Оплата"
+        let bytes = Data(good.utf8).dropLast()   // половина буквы «а»
+        // Раньше Windows-1251 принимала эти байты, и кириллица молча
+        // превращалась в «РћРїР»Р°С‚Р»»: импорт «удавался», а сопоставление
+        // ломалось на сто процентов.
+        #expect(throws: CSVImportError.undecodableText) {
+            try CSVTransactionSource().load(from: bytes, side: .gateway)
+        }
     }
 
-    @Test("Идентификатор из кириллицы после порчи байтов перестаёт совпадать со второй стороной")
-    func mojibakeBreaksMatching() throws {
-        var bytes = Array(header.utf8)
-        bytes += Array("ОПЛ-1,100.00,USD,2026-08-25T10:00:00Z,x".utf8)
-        bytes += Array("\nОПЛ-2,100.00,USD,2026-08-25T10:00:00Z,я".utf8)
-        bytes.removeLast()                    // обрыв в последнем символе
-        let result = try load(Data(bytes))
-        let ids = result.transactions.map(\.externalId)
-        #expect(ids.contains("ОПЛ-1"), "идентификаторы пришли как \(ids)")
+    @Test("Кириллический идентификатор не портится: испорченные байты дают ошибку")
+    func cyrillicIdSurvivesOrFails() throws {
+        let good = header + "ОПЛ-1,100.00,USD,2026-08-25T10:00:00Z,Оплата"
+        // Целый файл разбирается, идентификатор сохраняется дословно.
+        let intact = try CSVTransactionSource().load(from: Data(good.utf8), side: .gateway)
+        #expect(intact.transactions.map(\.externalId) == ["ОПЛ-1"])
+
+        // Испорченный — отвергается целиком, а не читается как мусор.
+        let broken = Data(good.utf8).dropLast()
+        #expect(throws: CSVImportError.undecodableText) {
+            try CSVTransactionSource().load(from: broken, side: .gateway)
+        }
     }
 
     @Test("Любые байты декодируются: CSVImportError.undecodableText недостижим")
@@ -222,19 +223,18 @@ struct BreakerEncodingTests {
 @Suite("Breaker · заголовок", .enabled(if: breakerEnabled))
 struct BreakerHeaderTests {
 
-    @Test("Заголовок без колонки currency — весь файл читается по чужой раскладке")
-    func headerWithoutCurrencyBreaksEverything() throws {
+    @Test("Заголовок без колонки currency даёт одну внятную ошибку")
+    func incompleteHeaderReported() throws {
         let text = "external_id,amount,date,description\n"
             + "TX-1,100.00,2026-08-25T10:00:00Z,Оплата\n"
-            + "TX-2,200.00,2026-08-25T10:01:00Z,Оплата\n"
+            + "TX-2,200.00,2026-08-25T11:00:00Z,Оплата\n"
         let result = try load(text)
-        // Ожидание: понятная ошибка про отсутствующую колонку.
-        // Факт: заголовок принят за данные, раскладка позиционная,
-        // валютой считается дата, датой — описание.
-        #expect(
-            result.transactions.count == 2 || result.issues.contains { $0.reason.contains("валют") && $0.line == 1 },
-            "операций \(result.transactions.count), ошибок \(result.issues.count): \(result.issues.map(\.reason))"
-        )
+        // Раньше заголовок не опознавался, файл читался по позициям, валютой
+        // становилась дата — человек получал ворох бессмысленных ошибок.
+        #expect(result.transactions.isEmpty)
+        #expect(result.failures.count == 1, "ошибок \(result.failures.count), а нужна одна внятная")
+        let reason = result.failures.first?.reason ?? ""
+        #expect(reason.contains("currency"), "в причине не названа недостающая колонка: \(reason)")
     }
 
     @Test("Заголовок, попавший в данные, отмечается ошибкой на первой строке")
@@ -294,18 +294,17 @@ struct BreakerSilentDropTests {
 @Suite("Breaker · даты", .enabled(if: breakerEnabled))
 struct BreakerDateParsingTests {
 
-    @Test("Дата без зоны считается UTC, а дата со смещением — нет: две стороны разъезжаются")
-    func missingTimezoneAssumedUTC() throws {
-        let gateway = try load(header + "TX-1,100.00,USD,2026-08-25T13:00:00,x\n", side: .gateway)
-        let bank = try load(header + "TX-1,100.00,USD,2026-08-25T13:00:00+03:00,x\n", side: .bank)
-        let gatewayDate = try #require(gateway.transactions.first?.date)
-        let bankDate = try #require(bank.transactions.first?.date)
-        // Одна и та же операция в двух выгрузках, одна без зоны — расхождение
-        // в три часа возникает из ниоткуда и никак не помечено.
-        #expect(
-            gatewayDate == bankDate,
-            "разница \(bankDate.timeIntervalSince(gatewayDate)) с появилась из-за молчаливого допущения про UTC"
-        )
+    @Test("Дата без зоны толкуется как UTC, но допущение названо вслух")
+    func naiveDateIsWarned() throws {
+        let text = header + "TX-1,100.00,USD,2026-08-25T13:00:00,Оплата\n"
+        let result = try load(text)
+        #expect(result.transactions.count == 1)
+        // Толкование осталось прежним — иначе половина реальных выгрузок
+        // перестала бы читаться. Изменилось то, что оно больше не молчит:
+        // человек видит предупреждение и может сверить пояс сам.
+        #expect(result.warnings.count == 1, "допущение о часовом поясе не названо")
+        let reason = result.warnings.first?.reason ?? ""
+        #expect(reason.contains("часовой пояс"), "непонятное предупреждение: \(reason)")
     }
 
     // Проверено и признано допустимым: високосная секунда уходит в issues
@@ -453,10 +452,16 @@ struct BreakerParserFuzzTests {
             text += "\n"
         }
         let result = try load(text)
-        let accounted = result.transactions.count + result.issues.count
+        // Инвариант уточнён. Исходный требовал «строк учтено не меньше, чем
+        // было», но многострочная запись — это одна операция, а не три:
+        // перевод строки внутри кавычек законен по SPEC §2. Считаем строки,
+        // поглощённые такими записями, отдельно — тогда инвариант выполним
+        // и по-прежнему ловит главное: ни одна строка не исчезает молча.
+        let swallowed = result.issues.map { $0.linesCovered - 1 }.reduce(0, +)
+        let accounted = result.transactions.count + result.failures.count + swallowed
         #expect(
             accounted >= rows,
-            "seed \(seed): строк данных \(rows), учтено \(accounted)"
+            "seed \(seed): строк данных \(rows), учтено \(accounted) (поглощено \(swallowed))"
         )
     }
 
@@ -483,7 +488,9 @@ struct BreakerLineNumberTests {
             + "TX-2,200.00,USD,2026-08-25T10:02:00Z,y\r\n"                 // 8
         let result = try load(text)
         #expect(result.transactions.count == 2)
-        let issue = try #require(result.issues.first)
+        // Первой находкой теперь идёт предупреждение о многострочной записи,
+        // поэтому смотрим именно на отказ — строку, которую не разобрали.
+        let issue = try #require(result.failures.first)
         #expect(issue.line == 7, "битая строка отмечена как \(issue.line), а она седьмая")
     }
 
@@ -493,7 +500,12 @@ struct BreakerLineNumberTests {
             + "TX-1,100.00,USD,2026-08-25T10:00:00Z,\"обрыв\n"             // 2
             + "TX-BAD,мусор,USD,2026-08-25T10:01:00Z,x\n"                  // 3
         let result = try load(text)
-        let badLine = result.issues.first?.line
-        #expect(badLine == 3, "битая строка отмечена как \(String(describing: badLine)), а она третья")
+        // Незакрытая кавычка сама по себе — отказ на строке 2. Важно другое:
+        // строка 3 больше не проглатывается и получает свой честный номер.
+        #expect(result.failures.contains { $0.line == 2 }, "не отмечена незакрытая кавычка")
+        #expect(
+            result.failures.contains { $0.line == 3 },
+            "строка 3 потерялась: отказы на строках \(result.failures.map(\.line))"
+        )
     }
 }

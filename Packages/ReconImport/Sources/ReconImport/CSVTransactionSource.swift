@@ -42,6 +42,18 @@ public struct CSVTransactionSource: TransactionSource {
            let fromHeader = CSVColumns(header: records[position].fields) {
             columns = fromHeader
             records.removeSubrange(...position)
+        } else if let missing = records.first.flatMap({ CSVColumns.missingColumns(inHeader: $0.fields) }) {
+            // Строка похожа на заголовок, но неполна — говорим об этом прямо
+            // и не притворяемся, что читаем файл по позициям.
+            let header = records.removeFirst()
+            return ImportResult(
+                transactions: [],
+                issues: [ImportIssue(
+                    line: header.line,
+                    reason: "в заголовке нет обязательных колонок: " + missing.joined(separator: ", "),
+                    raw: header.raw
+                )]
+            )
         } else {
             columns = .positional
         }
@@ -52,8 +64,18 @@ public struct CSVTransactionSource: TransactionSource {
 
         for record in records {
             switch Self.outcome(for: record, columns: columns, side: side, dates: dates) {
-            case .parsed(let transaction):
+            case let .parsed(transaction, assumption):
                 transactions.append(transaction)
+                if let assumption {
+                    issues.append(
+                        ImportIssue(
+                            line: record.line,
+                            reason: "дата «\(record.field(at: columns.date) ?? "")»: \(assumption)",
+                            raw: record.raw,
+                            severity: .warning
+                        )
+                    )
+                }
                 // Запись, растянутая на несколько строк, законна: перевод
                 // строки внутри кавычек разрешён спецификацией. Но она
                 // неотличима от сбежавшей кавычки, проглотившей следующие
@@ -69,7 +91,8 @@ public struct CSVTransactionSource: TransactionSource {
                                   + "не там, где нужно, операции из этих строк попали "
                                   + "в описание — проверьте",
                             raw: record.raw,
-                            severity: .warning
+                            severity: .warning,
+                            linesCovered: record.lineSpan
                         )
                     )
                 }
@@ -77,7 +100,14 @@ public struct CSVTransactionSource: TransactionSource {
                 // Строка с решёткой, которая не разобралась, — это настоящий
                 // комментарий: пропускаем молча, как и раньше.
                 guard !record.looksLikeComment else { continue }
-                issues.append(ImportIssue(line: record.line, reason: reason, raw: record.raw))
+                issues.append(
+                    ImportIssue(
+                        line: record.line,
+                        reason: reason,
+                        raw: record.raw,
+                        linesCovered: record.lineSpan
+                    )
+                )
             }
         }
 
@@ -87,7 +117,8 @@ public struct CSVTransactionSource: TransactionSource {
     // MARK: - Одна строка
 
     private enum RowOutcome {
-        case parsed(Transaction)
+        /// Разобрано. `assumption` — что пришлось додумать за файл.
+        case parsed(Transaction, assumption: String?)
         case broken(String)
     }
 
@@ -112,6 +143,9 @@ public struct CSVTransactionSource: TransactionSource {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !externalId.isEmpty else {
             return .broken("пустой идентификатор операции")
+        }
+        guard !hasControlCharacters(externalId) else {
+            return .broken("в идентификаторе управляющие символы — файл испорчен")
         }
 
         let rawAmount = record.field(at: columns.amount) ?? ""
@@ -147,7 +181,7 @@ public struct CSVTransactionSource: TransactionSource {
         guard !rawDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .broken("пустая дата")
         }
-        guard let date = dates.date(from: rawDate) else {
+        guard let parsedDate = dates.date(from: rawDate) else {
             return .broken(
                 "не удалось разобрать дату «\(shortened(rawDate))»: "
                 + "ожидался ISO 8601, например 2026-08-25T10:15:00Z"
@@ -166,14 +200,34 @@ public struct CSVTransactionSource: TransactionSource {
             Transaction(
                 externalId: externalId,
                 amount: amount,
-                date: date,
+                date: parsedDate.date,
                 description: description,
                 side: side
-            )
+            ),
+            assumption: parsedDate.assumption
         )
     }
 
+    /// Похоже ли на UTF-8, у которого отрезали хвост.
+    ///
+    /// Проверяем прямо: если отбросить один-три последних байта и текст
+    /// станет валидным UTF-8 — значит это был UTF-8, просто неполный.
+    private static func isTruncatedUTF8(_ data: Data) -> Bool {
+        for dropped in 1...3 where data.count > dropped {
+            if String(data: data.dropLast(dropped), encoding: .utf8) != nil { return true }
+        }
+        return false
+    }
+
     // MARK: - Мелочи
+
+    /// Управляющие символы в значениях — признак испорченного файла.
+    ///
+    /// Нулевой байт внутри идентификатора невидим, но делает ключ сверки
+    /// не равным такому же ключу со второй стороны.
+    static func hasControlCharacters(_ text: String) -> Bool {
+        text.unicodeScalars.contains { $0.properties.generalCategory == .control && $0 != "\t" }
+    }
 
     private static func isCurrencyCode(_ code: String) -> Bool {
         code.unicodeScalars.count == 3
@@ -204,6 +258,14 @@ public struct CSVTransactionSource: TransactionSource {
             }
         }
         if let text = String(data: data, encoding: .utf8) { return text }
+
+        // Обрезанный UTF-8 — это испорченный UTF-8, а не другая кодировка.
+        // Windows-1251 принимает почти любые байты, поэтому откат на неё
+        // молча превращал кириллицу в «РћРїР»Р°С‚Р»»: импорт «удавался»,
+        // а сопоставление со второй стороной ломалось на сто процентов.
+        // Нашёл агент-ломатель.
+        if isTruncatedUTF8(data) { return nil }
+
         return String(data: data, encoding: .windowsCP1251)
     }
 }

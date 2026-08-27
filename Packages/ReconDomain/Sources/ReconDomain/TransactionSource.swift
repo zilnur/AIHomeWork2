@@ -34,12 +34,25 @@ public struct ImportIssue: Hashable, Sendable {
     public let raw: String
     /// Отказ или предупреждение.
     public let severity: ImportSeverity
+    /// Сколько физических строк исходного файла охватывает находка.
+    ///
+    /// Обычно 1. Больше — когда запись растянута переводом строки внутри
+    /// кавычек. Число нужно, чтобы можно было проверить главное: ни одна
+    /// строка файла не исчезла молча.
+    public let linesCovered: Int
 
-    public init(line: Int, reason: String, raw: String, severity: ImportSeverity = .failure) {
+    public init(
+        line: Int,
+        reason: String,
+        raw: String,
+        severity: ImportSeverity = .failure,
+        linesCovered: Int = 1
+    ) {
         self.line = line
         self.reason = reason
         self.raw = raw
         self.severity = severity
+        self.linesCovered = linesCovered
     }
 }
 

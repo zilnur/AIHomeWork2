@@ -26,6 +26,27 @@ struct CSVColumns: Hashable, Sendable {
     ///
     /// Возвращает `nil`, если строка на заголовок не похожа — тогда вызывающий
     /// считает её обычной записью и работает по порядку из спецификации.
+    /// Каких обязательных колонок не хватает, если строка похожа на заголовок.
+    ///
+    /// Раньше неполный заголовок просто не опознавался, файл читался
+    /// по позиционной раскладке, и валютой становилась дата — человек
+    /// получал ворох бессмысленных ошибок вместо одной внятной.
+    /// Нашёл агент-ломатель.
+    static func missingColumns(inHeader header: [String]) -> [String]? {
+        var found: Set<Field> = []
+        for cell in header {
+            if let field = Field(headerCell: cell) { found.insert(field) }
+        }
+        // Меньше двух опознанных колонок — это не заголовок, а данные.
+        guard found.count >= 2 else { return nil }
+        let required: [(Field, String)] = [
+            (.externalId, "external_id"), (.amount, "amount"),
+            (.currency, "currency"), (.date, "date")
+        ]
+        let missing = required.filter { !found.contains($0.0) }.map(\.1)
+        return missing.isEmpty ? nil : missing
+    }
+
     init?(header: [String]) {
         var found: [Field: Int] = [:]
         for (index, cell) in header.enumerated() {

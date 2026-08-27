@@ -41,22 +41,45 @@ struct CSVDateParser {
         }
     }
 
+    /// Момент операции и допущение, если его пришлось принять.
+    struct Parsed {
+        let date: Date
+        /// Что было додумано за файл. `nil` — момент задан однозначно.
+        ///
+        /// Молчать здесь нельзя: выгрузка в местном времени и выписка
+        /// со смещением разъезжались на величину смещения, и это выводило
+        /// каждую пару за окно допуска. Нашёл агент-ломатель.
+        let assumption: String?
+    }
+
     /// Возвращает момент операции или `nil`, если строка на дату не похожа.
-    func date(from raw: String) -> Date? {
+    func date(from raw: String) -> Parsed? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
         for formatter in isoFormatters {
-            if let date = formatter.date(from: trimmed) { return date }
+            if let date = formatter.date(from: trimmed) {
+                return Parsed(date: date, assumption: nil)
+            }
         }
-        for formatter in fallbackFormatters {
+        for (index, formatter) in fallbackFormatters.enumerated() {
             // `DateFormatter` умеет проглотить хвост после совпавшей части,
             // поэтому проверяем обратной сборкой: строка должна получиться та же.
             guard let date = formatter.date(from: trimmed),
                   formatter.string(from: date) == trimmed
             else { continue }
-            return date
+            return Parsed(date: date, assumption: Self.assumption(forPattern: index))
         }
         return nil
+    }
+
+    /// Пояснение к допущению для конкретного запасного формата.
+    private static func assumption(forPattern index: Int) -> String {
+        // Порядок совпадает с `patterns` в `init`.
+        let dateOnly: Set<Int> = [4, 7]     // "yyyy-MM-dd" и "dd.MM.yyyy"
+        if dateOnly.contains(index) {
+            return "время не указано — принято за полночь UTC"
+        }
+        return "часовой пояс не указан — принят UTC"
     }
 }
