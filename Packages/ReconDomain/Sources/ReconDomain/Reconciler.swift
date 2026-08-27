@@ -87,22 +87,16 @@ public struct Reconciler: ReconciliationEngine {
         let unmatchedBank = bankScan.pool.filter { !matchedBank.contains($0) }
 
         // Шаг 2. Фолбэк по сумме, валюте и дате.
-        let candidates = try fallbackCandidates(
+        let fallback = fallbackPairs(
             gateway: gateway,
             bank: bank,
             gatewayIndices: unmatchedGateway,
             bankIndices: unmatchedBank,
-            tolerance: options.timeTolerance
+            tolerance: tolerance
         )
-        var takenGateway: Set<Int> = []
-        var takenBank: Set<Int> = []
-        for candidate in candidates {
-            guard !takenGateway.contains(candidate.gateway),
-                  !takenBank.contains(candidate.bank) else { continue }
-            pairs.append((gateway: candidate.gateway, bank: candidate.bank))
-            takenGateway.insert(candidate.gateway)
-            takenBank.insert(candidate.bank)
-        }
+        pairs += fallback
+        let takenGateway = Set(fallback.map(\.gateway))
+        let takenBank = Set(fallback.map(\.bank))
 
         // Расхождения по сопоставленным парам.
         for pair in pairs {
@@ -231,73 +225,167 @@ private extension Reconciler {
 
 // MARK: - Фолбэк
 
-private extension Reconciler {
-
-    /// Кандидат на сопоставление вторым шагом.
-    struct FallbackCandidate {
+/// Двоичная куча-минимум для жадного разбора кандидатов.
+///
+/// Нужна затем, что кандидатов нельзя строить все сразу: на пяти тысячах
+/// операций с одинаковой суммой это 25 миллионов пар. Куча позволяет держать
+/// по одному текущему кандидату на запись шлюза и доставать самого близкого
+/// за логарифм.
+private struct CandidateHeap {
+    struct Item {
+        let distance: TimeInterval
         let gateway: Int
         let bank: Int
-        let distance: TimeInterval
+        /// Ключи упорядочивания, не зависящие от позиции строки в файле.
+        let gatewayKey: String
+        let bankKey: String
     }
 
-    /// Все допустимые пары «шлюз — банк» второго шага, отсортированные так,
-    /// чтобы ближайшие по времени разбирались первыми.
+    private var items: [Item] = []
+    var isEmpty: Bool { items.isEmpty }
+
+    private static func isHigherPriority(_ lhs: Item, _ rhs: Item) -> Bool {
+        if lhs.distance != rhs.distance { return lhs.distance < rhs.distance }
+        if lhs.gatewayKey != rhs.gatewayKey { return lhs.gatewayKey < rhs.gatewayKey }
+        if lhs.bankKey != rhs.bankKey { return lhs.bankKey < rhs.bankKey }
+        if lhs.gateway != rhs.gateway { return lhs.gateway < rhs.gateway }
+        return lhs.bank < rhs.bank
+    }
+
+    mutating func push(_ item: Item) {
+        items.append(item)
+        var child = items.count - 1
+        while child > 0 {
+            let parent = (child - 1) / 2
+            guard Self.isHigherPriority(items[child], items[parent]) else { break }
+            items.swapAt(child, parent)
+            child = parent
+        }
+    }
+
+    mutating func pop() -> Item? {
+        guard !items.isEmpty else { return nil }
+        items.swapAt(0, items.count - 1)
+        let top = items.removeLast()
+        var parent = 0
+        while true {
+            let left = parent * 2 + 1, right = left + 1
+            var best = parent
+            if left < items.count, Self.isHigherPriority(items[left], items[best]) { best = left }
+            if right < items.count, Self.isHigherPriority(items[right], items[best]) { best = right }
+            if best == parent { break }
+            items.swapAt(parent, best)
+            parent = best
+        }
+        return top
+    }
+}
+
+private extension Reconciler {
+
+    /// Пары второго шага: одинаковая сумма и валюта, даты в пределах окна.
     ///
-    /// Жадный разбор по возрастанию расстояния решает и случай «у одной записи
-    /// несколько кандидатов», и обратный — «за одну запись банка спорят
-    /// несколько записей шлюза».
-    func fallbackCandidates(
+    /// Правило то же, что и было, и то, которое требует `SPEC.md`: берётся
+    /// ближайший по времени, остальные остаются несопоставленными. Изменился
+    /// только способ его выполнить.
+    ///
+    /// Раньше строились все допустимые пары «каждая с каждой» и сортировались.
+    /// На дне в пять тысяч операций с одинаковой суммой это 25 миллионов пар:
+    /// пятнадцать секунд и почти гигабайт памяти — на iOS процесс убивают.
+    /// Нашёл агент-ломатель.
+    ///
+    /// Теперь стороны раскладываются по сумме, внутри корзины банк сортируется
+    /// по дате, и на каждую запись шлюза в куче живёт ровно один текущий
+    /// кандидат — ближайший из ещё свободных. Забрали кандидата — записи
+    /// выдаётся следующий по близости. Жадность сохранена, перебора нет.
+    func fallbackPairs(
         gateway: [Transaction],
         bank: [Transaction],
         gatewayIndices: [Int],
         bankIndices: [Int],
         tolerance: TimeInterval
-    ) throws -> [FallbackCandidate] {
-        var candidates: [FallbackCandidate] = []
-
-        // Раскладываем банковскую сторону по сумме заранее.
-        //
-        // Полный перебор «каждая с каждой» был квадратичным: на дне в пять
-        // тысяч операций с каждой стороны это 25 миллионов пар, двенадцать
-        // секунд и почти гигабайт памяти — на iOS процесс просто убивают.
-        // Раскладка по сумме отсекает несовпадающие сразу: пары строятся
-        // только внутри одной корзины, и стоимость становится линейной
-        // по числу настоящих кандидатов, а не по произведению сторон.
-        //
+    ) -> [(gateway: Int, bank: Int)] {
         // Ключ — `Money` целиком: он несёт и валюту, поэтому разные валюты
         // расходятся по разным корзинам и никогда не сравниваются.
-        var byAmount: [Money: [Int]] = [:]
-        byAmount.reserveCapacity(bankIndices.count)
-        for bankIndex in bankIndices {
-            byAmount[bank[bankIndex].amount, default: []].append(bankIndex)
-        }
+        var gatewayBuckets: [Money: [Int]] = [:]
+        var bankBuckets: [Money: [Int]] = [:]
+        for index in gatewayIndices { gatewayBuckets[gateway[index].amount, default: []].append(index) }
+        for index in bankIndices { bankBuckets[bank[index].amount, default: []].append(index) }
 
-        for gatewayIndex in gatewayIndices {
-            let gatewayTransaction = gateway[gatewayIndex]
-            guard let bucket = byAmount[gatewayTransaction.amount] else { continue }
-            for bankIndex in bucket {
-                let bankTransaction = bank[bankIndex]
-                let distance = abs(bankTransaction.date.timeIntervalSince(gatewayTransaction.date))
-                guard distance <= tolerance else { continue }
-                candidates.append(
-                    FallbackCandidate(gateway: gatewayIndex, bank: bankIndex, distance: distance)
-                )
+        var result: [(gateway: Int, bank: Int)] = []
+
+        for (amount, gatewayBucket) in gatewayBuckets {
+            guard let rawBank = bankBuckets[amount] else { continue }
+            let banks = rawBank.sorted { bank[$0].date < bank[$1].date }
+            let dates = banks.map { bank[$0].date }
+            var taken = [Bool](repeating: false, count: banks.count)
+
+            // Границы уже просмотренного окна для каждой записи шлюза.
+            var left: [Int: Int] = [:]
+            var right: [Int: Int] = [:]
+
+            /// Ближайшая свободная банковская запись в пределах окна.
+            func nextCandidate(for gatewayIndex: Int) -> CandidateHeap.Item? {
+                let anchor = gateway[gatewayIndex].date
+                var l = left[gatewayIndex] ?? Self.lastIndex(before: anchor, in: dates)
+                var r = right[gatewayIndex] ?? (Self.lastIndex(before: anchor, in: dates) + 1)
+                while true {
+                    while l >= 0 && taken[l] { l -= 1 }
+                    while r < banks.count && taken[r] { r += 1 }
+                    let leftDistance = l >= 0 ? abs(dates[l].timeIntervalSince(anchor)) : .infinity
+                    let rightDistance = r < banks.count ? abs(dates[r].timeIntervalSince(anchor)) : .infinity
+                    let best = min(leftDistance, rightDistance)
+                    guard best.isFinite, best <= tolerance else {
+                        left[gatewayIndex] = l; right[gatewayIndex] = r
+                        return nil
+                    }
+                    let position = leftDistance <= rightDistance ? l : r
+                    left[gatewayIndex] = l; right[gatewayIndex] = r
+                    return CandidateHeap.Item(
+                        distance: best,
+                        gateway: gatewayIndex,
+                        bank: banks[position],
+                        gatewayKey: gateway[gatewayIndex].externalId,
+                        bankKey: bank[banks[position]].externalId
+                    )
+                }
+            }
+
+            var heap = CandidateHeap()
+            for gatewayIndex in gatewayBucket.sorted(by: { gateway[$0].externalId < gateway[$1].externalId }) {
+                if let item = nextCandidate(for: gatewayIndex) { heap.push(item) }
+            }
+
+            var usedGateway = Set<Int>()
+            while let item = heap.pop() {
+                guard !usedGateway.contains(item.gateway) else { continue }
+                guard let position = banks.firstIndex(of: item.bank), !taken[position] else {
+                    // Кандидата забрали — выдаём этой записи следующего.
+                    if let next = nextCandidate(for: item.gateway) { heap.push(next) }
+                    continue
+                }
+                taken[position] = true
+                usedGateway.insert(item.gateway)
+                result.append((gateway: item.gateway, bank: item.bank))
             }
         }
 
-        // При равном расстоянии порядок решают идентификаторы, а не позиции
-        // строк в файле. Иначе переворот банковской выгрузки менял результат
-        // сверки — та же сверка тех же денег давала другой ответ.
-        candidates.sort { lhs, rhs in
-            if lhs.distance != rhs.distance { return lhs.distance < rhs.distance }
-            let lg = gateway[lhs.gateway].externalId, rg = gateway[rhs.gateway].externalId
-            if lg != rg { return lg < rg }
-            let lb = bank[lhs.bank].externalId, rb = bank[rhs.bank].externalId
-            if lb != rb { return lb < rb }
-            if lhs.gateway != rhs.gateway { return lhs.gateway < rhs.gateway }
-            return lhs.bank < rhs.bank
+        // Порядок пар не зависит от обхода словаря.
+        result.sort { lhs, rhs in
+            let l = gateway[lhs.gateway].externalId, r = gateway[rhs.gateway].externalId
+            return l != r ? l < r : lhs.gateway < rhs.gateway
         }
-        return candidates
+        return result
+    }
+
+    /// Индекс последней даты, не превышающей заданную. `-1`, если таких нет.
+    static func lastIndex(before anchor: Date, in dates: [Date]) -> Int {
+        var low = 0, high = dates.count - 1, answer = -1
+        while low <= high {
+            let mid = (low + high) / 2
+            if dates[mid] <= anchor { answer = mid; low = mid + 1 } else { high = mid - 1 }
+        }
+        return answer
     }
 }
 

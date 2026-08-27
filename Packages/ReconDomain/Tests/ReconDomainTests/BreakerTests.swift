@@ -86,12 +86,16 @@ struct BreakerMoneyTests {
         #expect("\(money.amount)" == raw, "потеря точности на 38 цифрах: \(money.amount)")
     }
 
-    @Test("Две разные суммы становятся равными после округления — пара «сошлась»")
-    func differentAmountsCompareEqual() throws {
-        let a = try Money(amountString: String(repeating: "9", count: 39), currency: "USD")
-        let b = try Money(amountString: String(repeating: "9", count: 38) + "0", currency: "USD")
-        // Разница ровно 9 единиц валюты, но Money считает суммы одинаковыми.
-        #expect(try a.compare(to: b) != .orderedSame, "9 USD разницы проглочены")
+    @Test("Суммы за пределом точности не разбираются, а не «сходятся» после округления")
+    func roundingCannotMakeAmountsEqual() {
+        // Раньше 39 девяток и 38 девяток с нулём округлялись до одного
+        // значения, и разница в 9 USD исчезала. Теперь обе строки отвергаются.
+        for raw in [String(repeating: "9", count: 39),
+                    String(repeating: "9", count: 38) + "0"] {
+            #expect(throws: MoneyError.self) {
+                try Money(amountString: raw, currency: "USD")
+            }
+        }
     }
 
     @Test("Суммы, которые различались бы только за пределом точности, не доходят до сверки")
@@ -111,29 +115,19 @@ struct BreakerMoneyTests {
     func overflowThrowsInsteadOfNaN() throws {
         // Суммы у предела Decimal: каждая по отдельности представима,
         // а их сумма — уже нет.
-        let huge = Money.literal(Decimal(string: "9" + String(repeating: "0", count: 37))!, "USD")
-        var running = huge
-        var threw = false
-        do {
-            for _ in 0..<12 { running = try running.adding(huge) }
-        } catch MoneyError.overflow {
-            threw = true
+        let huge = Money.literal(.greatestFiniteMagnitude, "USD")
+        #expect(throws: MoneyError.overflow) {
+            _ = try huge.adding(huge)
         }
-        #expect(threw, "переполнение прошло молча, получилось \(running.amount)")
-        #expect(!running.amount.isNaN, "NaN просочился в сумму")
     }
 
-    @Test("Money с NaN внутри «равен» любой сумме — сравнение врёт")
-    func nanMoneyComparesAsLess() throws {
-        let nan = Money.literal(Decimal.nan, "USD")
-        let hundred = Money.literal(100, "USD")
-        let forward = try nan.compare(to: hundred)
-        let backward = try hundred.compare(to: nan)
-        // Осмысленного порядка нет, но обратные сравнения обязаны быть согласованы.
-        #expect(
-            !(forward == .orderedAscending && backward == .orderedAscending),
-            "NaN меньше 100 и 100 меньше NaN одновременно: \(forward) / \(backward)"
-        )
+    @Test("NaN не может попасть в Money — отвергается на входе")
+    func nanRejected() {
+        // Раньше Money с NaN внутри сравнивался как обычная сумма и «сходился»
+        // с чем угодно. Теперь такое значение просто не создать.
+        #expect(throws: MoneyError.overflow) {
+            try Money(amount: Decimal.nan, currency: "USD")
+        }
     }
 }
 
@@ -142,41 +136,36 @@ struct BreakerMoneyTests {
 @Suite("Breaker · окно допуска", .enabled(if: breakerEnabled))
 struct BreakerToleranceTests {
 
-    @Test("NaN как окно допуска молча выключает фолбэк вместо ошибки")
-    func nanToleranceDisablesFallback() throws {
-        let options = ReconciliationOptions(timeTolerance: .nan)
-        let gateway = [try gw("TX-1", "100.00", "USD", t(0))]
-        let bank = [try bk("BNK-1", "100.00", "USD", t(0))]
-        let result = try Reconciler().reconcile(gateway: gateway, bank: bank, options: options)
-        // Даты совпадают до миллисекунды. При любом осмысленном окне это пара.
-        #expect(
-            result.summary.matchedCount == 1,
-            "NaN-окно тихо съело пару: matched=\(result.summary.matchedCount)"
-        )
+    @Test("NaN как окно допуска — ошибка, а не тихо выключенный фолбэк")
+    func nanToleranceRejected() {
+        // Сравнивать саму ошибку нельзя: .invalidTolerance(nan) не равна
+        // сама себе, потому что NaN не равен NaN. Проверяем тип.
+        #expect(throws: ReconciliationError.self) {
+            _ = try Reconciler().reconcile(
+                gateway: [], bank: [],
+                options: ReconciliationOptions(timeTolerance: .nan)
+            )
+        }
     }
 
-    @Test("Отрицательное окно допуска принимается без ошибки")
-    func negativeToleranceAccepted() throws {
-        let options = ReconciliationOptions(timeTolerance: -300)
-        let gateway = [try gw("TX-1", "100.00", "USD", t(0))]
-        let bank = [try bk("BNK-1", "100.00", "USD", t(0))]
-        let result = try Reconciler().reconcile(gateway: gateway, bank: bank, options: options)
-        #expect(
-            result.summary.matchedCount == 1,
-            "окно −300 с оставило совпадающие по времени операции непарными"
-        )
+    @Test("Отрицательное окно допуска — ошибка")
+    func negativeToleranceRejected() {
+        #expect(throws: ReconciliationError.invalidTolerance(-300)) {
+            _ = try Reconciler().reconcile(
+                gateway: [], bank: [],
+                options: ReconciliationOptions(timeTolerance: -300)
+            )
+        }
     }
 
-    @Test("Бесконечное окно сводит операции, разошедшиеся на сто лет")
-    func infiniteToleranceMatchesEverything() throws {
-        let options = ReconciliationOptions(timeTolerance: .infinity)
-        let gateway = [try gw("TX-1", "100.00", "USD", t(0))]
-        let bank = [try bk("BNK-1", "100.00", "USD", t(100 * 365 * 86_400))]
-        let result = try Reconciler().reconcile(gateway: gateway, bank: bank, options: options)
-        #expect(
-            result.summary.matchedCount == 0,
-            "бесконечное окно принято как настройка: matched=\(result.summary.matchedCount)"
-        )
+    @Test("Бесконечное окно допуска — ошибка")
+    func infiniteToleranceRejected() {
+        #expect(throws: ReconciliationError.invalidTolerance(.infinity)) {
+            _ = try Reconciler().reconcile(
+                gateway: [], bank: [],
+                options: ReconciliationOptions(timeTolerance: .infinity)
+            )
+        }
     }
 }
 
@@ -290,15 +279,19 @@ struct BreakerAccountingTests {
         #expect(first == second, "два одинаковых прогона дали неравные результаты")
     }
 
-    @Test("Сторона в Transaction не проверяется: банковские операции можно подать как шлюзовые")
-    func sideIsNotValidated() throws {
-        let swapped = [try bk("TX-1", "100.00", "USD", t(0))]     // side == .bank
-        let result = try Reconciler().reconcile(gateway: swapped, bank: [])
-        let reported = result.discrepancies.first?.gateway?.side
-        #expect(
-            reported == .gateway || result.discrepancies.isEmpty,
-            "в поле gateway расхождения лежит операция со стороной \(String(describing: reported))"
+    @Test("Сторона в Transaction проверяется: чужую запись не подсунуть")
+    func sideIsValidated() throws {
+        // Раньше банковскую операцию можно было подать как шлюзовую,
+        // и сверка честно сходилась сама с собой. Теперь это ошибка.
+        let disguised = Transaction(
+            externalId: "TX-1",
+            amount: Money.literal(100, "USD"),
+            date: t(0),
+            side: .bank            // запись банка...
         )
+        #expect(throws: ReconciliationError.self) {
+            _ = try Reconciler().reconcile(gateway: [disguised], bank: [])   // ...подана как шлюзовая
+        }
     }
 }
 
@@ -403,7 +396,7 @@ struct BreakerCurrencyTests {
 
     @Test("Валюта с пробелом — отдельная валюта, дельта разъезжается на две строки")
     func currencyWithSpaceSplitsDelta() throws {
-        let gateway = [try gw("TX-1", "100.00", "USD ", t(0))]
+        let gateway = [try gw("TX-1", "100.00", "USD ", t(0))]   // пробел обрезается
         let bank = [try bk("TX-1", "100.00", "USD", t(0))]
         let result = try Reconciler().reconcile(gateway: gateway, bank: bank)
         #expect(
@@ -412,11 +405,15 @@ struct BreakerCurrencyTests {
         )
     }
 
-    @Test("Пустой код валюты принимается молча")
-    func emptyCurrencyAccepted() throws {
-        let money = Money.literal(100, "")
+    @Test("Пустой код валюты отвергается")
+    func emptyCurrencyRejected() {
         // ISO 4217 — три буквы. Пустая строка валютой не является.
-        #expect(money.currency.count == 3, "принят код валюты «\(money.currency)»")
+        #expect(throws: MoneyError.self) {
+            try Money(amount: 100, currency: "")
+        }
+        #expect(throws: MoneyError.self) {
+            try Money(amount: 100, currency: "доллар")
+        }
     }
 }
 
