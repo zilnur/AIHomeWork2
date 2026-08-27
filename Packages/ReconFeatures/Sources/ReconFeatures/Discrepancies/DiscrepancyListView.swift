@@ -22,6 +22,7 @@ public struct DiscrepancyListView: View {
             content
         }
         .navigationTitle("Расхождения")
+        .searchable(text: $model.searchQuery, prompt: "Идентификатор или сумма")
     }
 
     private var filterStrip: some View {
@@ -43,6 +44,13 @@ public struct DiscrepancyListView: View {
                             : Color.secondary.opacity(0.12),
                         in: Capsule()
                     )
+                    // Выбранность чипа передана только цветом фона —
+                    // VoiceOver его не видит. Метку при этом не трогаем:
+                    // на текст «Дубль», «Разошлись суммы» и прочие опираются
+                    // UI-тесты и сценарии Maestro.
+                    .accessibilityAddTraits(
+                        model.selectedKind == filter.kind ? [.isButton, .isSelected] : .isButton
+                    )
                 }
             }
             .padding(.horizontal, 16)
@@ -54,7 +62,9 @@ public struct DiscrepancyListView: View {
     private var content: some View {
         if model.isEmpty {
             ContentUnavailableView {
-                Label(model.emptyTitle, systemImage: "checkmark.circle")
+                // Галочка означает «сошлось» и на пустом поиске была бы
+                // ложью: там ничего не сошлось, там просто не нашлось.
+                Label(model.emptyTitle, systemImage: model.emptySymbol)
             } description: {
                 if let hint = model.emptyHint { Text(hint) }
             }
@@ -77,27 +87,36 @@ struct DiscrepancyRowView: View {
     let row: DiscrepancyRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(row.kind.title)
-                    .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
-                if let amount = row.amountText {
-                    Text(amount)
-                        .font(.subheadline.monospacedDigit())
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(row.kind.title)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    if let amount = row.amountText {
+                        Text(amount)
+                            .font(.subheadline.monospacedDigit())
+                    }
                 }
-            }
-            HStack(alignment: .firstTextBaseline) {
-                Text(row.externalId)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
-                if let date = row.dateText {
-                    Text(date)
-                        .font(.caption)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(row.externalId)
+                        .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    if let date = row.dateText {
+                        Text(date)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
+            // Строка открывает карточку, но выглядела как обычный текст:
+            // это `Button` со стилем `.plain` внутри `List`, а он никакого
+            // признака нажимаемости не рисует.
+            Image(systemName: "chevron.forward")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
