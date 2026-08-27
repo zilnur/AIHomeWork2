@@ -23,16 +23,38 @@ iOS-приложение для сверки выгрузки платёжног
 # тесты одного пакета (Xcode и симулятор не нужны)
 cd Packages/ReconDomain && swift test
 
-# тесты всех пакетов
+# тесты всех пакетов — 184 теста
 for p in Packages/*/; do (cd "$p" && swift test) || echo "FAILED: $p"; done
 
+# сквозная проверка: настоящие файлы через настоящий парсер и движок
+cd Tools/IntegrationCheck && swift run IntegrationCheck
+
 # приложение
-xcodebuild -scheme Recon -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -project Recon.xcodeproj -scheme Recon \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
 ```
 
-В приложении: выбрать `fixtures/gateway.csv` и `fixtures/bank.csv`, нажать
-«Сверить». Ожидаемый результат описан в `fixtures/EXPECTED.md` — шесть
-расхождений всех пяти классов.
+Запуск на симуляторе:
+
+```bash
+open -a Simulator
+APP=$(find ~/Library/Developer/Xcode/DerivedData/Recon-*/Build/Products/Debug-iphonesimulator \
+      -maxdepth 1 -name Recon.app | head -1)
+xcrun simctl install booted "$APP"
+
+# положить демоданные туда, где их увидит файловый диалог
+C=$(xcrun simctl get_app_container booted com.recon.Recon data)
+mkdir -p "$C/Documents" && cp fixtures/*.csv "$C/Documents/"
+
+xcrun simctl launch booted com.recon.Recon
+```
+
+В приложении: «Выбрать файл» → **На iPhone → Recon** → `gateway.csv`
+для шлюза и `bank.csv` для банка, затем «Сверить».
+
+Ожидаемый результат описан в `fixtures/EXPECTED.md`: **шесть расхождений**
+всех пяти классов, дельта 59.50 USD и 99.99 EUR. Разные валюты не
+складываются в одно число — ни в расчёте, ни на экране.
 
 ## Что где лежит
 
