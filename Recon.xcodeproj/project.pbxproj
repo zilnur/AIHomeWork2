@@ -3,28 +3,49 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BC970EE4304078B6007577AD /* ReconDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 8DA70A14A3D1A5E8366C92D5 /* ReconDomain */; };
+		BC970EE5304078B6007577AD /* ReconFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = F4E3D677131625AA4550CE36 /* ReconFeatures */; };
+		BC970EE6304078B6007577AD /* ReconComposition in Frameworks */ = {isa = PBXBuildFile; productRef = 31DEFFED9ADF20EA7BD1B511 /* ReconComposition */; };
+		BC970EE7304078B6007577AD /* ReconImport in Frameworks */ = {isa = PBXBuildFile; productRef = B2C3D4E5F60718293A4B5C6D /* ReconImport */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CAA2B3C4D5E6F70819A2B3CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D4DB5F53EDF633EEF8282FB3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 23CDB90E62D31D49BF528E82;
+			remoteInfo = Recon;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		C2A2B3C4D5E6F70819A2B3C5 /* ReconUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReconUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3EBB7FA53F5A307475B4AC88 /* Recon.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Recon.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2A2B3C4D5E6F70819A2B3C5 /* ReconUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReconUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		C3A2B3C4D5E6F70819A2B3C6 /* ReconUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ReconUITests; sourceTree = "<group>"; };
-		6E786C7033EE1052638AD421 /* Recon */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Recon; sourceTree = "<group>"; };
+		6E786C7033EE1052638AD421 /* Recon */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Recon; sourceTree = "<group>"; };
+		C3A2B3C4D5E6F70819A2B3C6 /* ReconUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ReconUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		C5A2B3C4D5E6F70819A2B3C8 /* Frameworks */ = {
+		5D3412B256422969C8796ACD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC970EE7304078B6007577AD /* ReconImport in Frameworks */,
+				BC970EE6304078B6007577AD /* ReconComposition in Frameworks */,
+				BC970EE5304078B6007577AD /* ReconFeatures in Frameworks */,
+				BC970EE4304078B6007577AD /* ReconDomain in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5D3412B256422969C8796ACD /* Frameworks */ = {
+		C5A2B3C4D5E6F70819A2B3C8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -54,45 +75,7 @@
 		};
 /* End PBXGroup section */
 
-/* Begin PBXContainerItemProxy section */
-		CAA2B3C4D5E6F70819A2B3CD /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D4DB5F53EDF633EEF8282FB3 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 23CDB90E62D31D49BF528E82;
-			remoteInfo = Recon;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXTargetDependency section */
-		C9A2B3C4D5E6F70819A2B3CC /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 23CDB90E62D31D49BF528E82 /* Recon */;
-			targetProxy = CAA2B3C4D5E6F70819A2B3CD /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin PBXNativeTarget section */
-		C1A2B3C4D5E6F70819A2B3C4 /* ReconUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = C6A2B3C4D5E6F70819A2B3C9 /* Build configuration list for PBXNativeTarget "ReconUITests" */;
-			buildPhases = (
-				C4A2B3C4D5E6F70819A2B3C7 /* Sources */,
-				C5A2B3C4D5E6F70819A2B3C8 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				C9A2B3C4D5E6F70819A2B3CC /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				C3A2B3C4D5E6F70819A2B3C6 /* ReconUITests */,
-			);
-			name = ReconUITests;
-			productName = ReconUITests;
-			productReference = C2A2B3C4D5E6F70819A2B3C5 /* ReconUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 		23CDB90E62D31D49BF528E82 /* Recon */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 43D4DBAE98C52E4B61CA1F8B /* Build configuration list for PBXNativeTarget "Recon" */;
@@ -118,6 +101,26 @@
 			productName = Recon;
 			productReference = 3EBB7FA53F5A307475B4AC88 /* Recon.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C1A2B3C4D5E6F70819A2B3C4 /* ReconUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C6A2B3C4D5E6F70819A2B3C9 /* Build configuration list for PBXNativeTarget "ReconUITests" */;
+			buildPhases = (
+				C4A2B3C4D5E6F70819A2B3C7 /* Sources */,
+				C5A2B3C4D5E6F70819A2B3C8 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C9A2B3C4D5E6F70819A2B3CC /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C3A2B3C4D5E6F70819A2B3C6 /* ReconUITests */,
+			);
+			name = ReconUITests;
+			productName = ReconUITests;
+			productReference = C2A2B3C4D5E6F70819A2B3C5 /* ReconUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -166,14 +169,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		C4A2B3C4D5E6F70819A2B3C7 /* Sources */ = {
+		4739D65F08293E54E42778A0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4739D65F08293E54E42778A0 /* Sources */ = {
+		C4A2B3C4D5E6F70819A2B3C7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -182,36 +185,93 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		C9A2B3C4D5E6F70819A2B3CC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 23CDB90E62D31D49BF528E82 /* Recon */;
+			targetProxy = CAA2B3C4D5E6F70819A2B3CD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		C7A2B3C4D5E6F70819A2B3CA /* Debug */ = {
+		02EDAAF042B1CAACA2435E11 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Recon-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Recon;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.recon.ReconUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recon.Recon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Recon;
 			};
 			name = Debug;
 		};
-		C8A2B3C4D5E6F70819A2B3CB /* Release */ = {
+		43AEA9869D926FD4B9D90CD1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.recon.ReconUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Recon;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -275,87 +335,6 @@
 			};
 			name = Debug;
 		};
-		43AEA9869D926FD4B9D90CD1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		02EDAAF042B1CAACA2435E11 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Config/Recon-Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Recon;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.recon.Recon;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 		8C754EC3254215C6466891E0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -365,7 +344,7 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Config/Recon-Info.plist;
+				INFOPLIST_FILE = "Config/Recon-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Recon;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -384,14 +363,46 @@
 			};
 			name = Release;
 		};
+		C7A2B3C4D5E6F70819A2B3CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recon.ReconUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Recon;
+			};
+			name = Debug;
+		};
+		C8A2B3C4D5E6F70819A2B3CB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recon.ReconUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Recon;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C6A2B3C4D5E6F70819A2B3C9 /* Build configuration list for PBXNativeTarget "ReconUITests" */ = {
+		43D4DBAE98C52E4B61CA1F8B /* Build configuration list for PBXNativeTarget "Recon" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				C7A2B3C4D5E6F70819A2B3CA /* Debug */,
-				C8A2B3C4D5E6F70819A2B3CB /* Release */,
+				02EDAAF042B1CAACA2435E11 /* Debug */,
+				8C754EC3254215C6466891E0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -405,11 +416,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		43D4DBAE98C52E4B61CA1F8B /* Build configuration list for PBXNativeTarget "Recon" */ = {
+		C6A2B3C4D5E6F70819A2B3C9 /* Build configuration list for PBXNativeTarget "ReconUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				02EDAAF042B1CAACA2435E11 /* Debug */,
-				8C754EC3254215C6466891E0 /* Release */,
+				C7A2B3C4D5E6F70819A2B3CA /* Debug */,
+				C8A2B3C4D5E6F70819A2B3CB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -417,40 +428,40 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		EE595A15D8D3E12E6666A039 /* XCLocalSwiftPackageReference "Packages/ReconDomain" */ = {
+		A1B2C3D4E5F60718293A4B5C /* XCLocalSwiftPackageReference "Packages/ReconImport" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ReconDomain;
-		};
-		D64E3F3489069074B6915B16 /* XCLocalSwiftPackageReference "Packages/ReconFeatures" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ReconFeatures;
+			relativePath = Packages/ReconImport;
 		};
 		B8805C5A9C703B49B1734CFE /* XCLocalSwiftPackageReference "Packages/ReconComposition" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ReconComposition;
 		};
-		A1B2C3D4E5F60718293A4B5C /* XCLocalSwiftPackageReference "Packages/ReconImport" */ = {
+		D64E3F3489069074B6915B16 /* XCLocalSwiftPackageReference "Packages/ReconFeatures" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ReconImport;
+			relativePath = Packages/ReconFeatures;
+		};
+		EE595A15D8D3E12E6666A039 /* XCLocalSwiftPackageReference "Packages/ReconDomain" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ReconDomain;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		8DA70A14A3D1A5E8366C92D5 /* ReconDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = ReconDomain;
-		};
-		F4E3D677131625AA4550CE36 /* ReconFeatures */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = ReconFeatures;
-		};
 		31DEFFED9ADF20EA7BD1B511 /* ReconComposition */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReconComposition;
 		};
+		8DA70A14A3D1A5E8366C92D5 /* ReconDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReconDomain;
+		};
 		B2C3D4E5F60718293A4B5C6D /* ReconImport */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReconImport;
+		};
+		F4E3D677131625AA4550CE36 /* ReconFeatures */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReconFeatures;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

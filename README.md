@@ -23,7 +23,7 @@ iOS-приложение для сверки выгрузки платёжног
 # тесты одного пакета (Xcode и симулятор не нужны)
 cd Packages/ReconDomain && swift test
 
-# тесты всех пакетов — 276 объявленных тестов, прогон зелёный.
+# тесты всех пакетов — 281 объявленный тест, прогон зелёный.
 # 61 из них — тесты агента-ломателя, они помечаются skipped (см. ниже).
 for p in Packages/*/; do (cd "$p" && swift test) || echo "FAILED: $p"; done
 
@@ -63,9 +63,9 @@ APP=$(find ~/Library/Developer/Xcode/DerivedData/Recon-*/Build/Products/Debug-ip
       -maxdepth 1 -name Recon.app | head -1)
 xcrun simctl install booted "$APP"
 
-# положить демоданные туда, где их увидит файловый диалог
-C=$(xcrun simctl get_app_container booted com.recon.Recon data)
-mkdir -p "$C/Documents" && cp fixtures/*.csv "$C/Documents/"
+# положить демоданные туда, где их увидит файловый диалог:
+# основной набор и все три набора из fixtures/demo/
+./scripts/load-demo-data.sh
 
 xcrun simctl launch booted com.recon.Recon
 ```
@@ -77,9 +77,27 @@ xcrun simctl launch booted com.recon.Recon
 пяти классов из шести, дельта 59.50 USD и 99.99 EUR. Разные валюты не
 складываются в одно число — ни в расчёте, ни на экране.
 
-Шестого класса, `matchedByAmount`, в демоданных нет: единственная пара,
+Шестого класса, `matchedByAmount`, в основном наборе нет: единственная пара,
 сведённая фолбэком, расходится ещё и по времени и потому попадает
 в `timeShift`. Почему класс вообще есть — в `SPEC.md` §3.
+
+### Данные посерьёзнее — `fixtures/demo/`
+
+Основной набор маленький нарочно: его эталон пересчитывается в уме.
+Чтобы посмотреть приложение на объёме и **не подставлять свои файлы**,
+рядом лежат три готовых набора:
+
+| Набор | Что показывает |
+|---|---|
+| `day-gateway.csv` × `day-bank.csv` | рабочий день: 121 операция против 119, три валюты, **14 расхождений всех шести классов** — прокрутка, фильтр, поиск |
+| `clean-gateway.csv` × `clean-bank.csv` | 40 против 40, всё сошлось: пустое состояние и нулевая дельта |
+| `messy-day-gateway.csv` × `messy-day-bank.csv` | BOM, `;`, CRLF, кавычки с переводом строки, пять битых строк: экран ошибок разбора и сверка уцелевших |
+
+`./scripts/load-demo-data.sh` кладёт их на запущенный симулятор; на живое
+устройство — теми же «Файлами» (AirDrop, iCloud Drive). Эталон по каждому
+набору — `fixtures/demo/EXPECTED.md`, он проверяется прогоном
+(`DemoScenarioTests`), а не написан по памяти. Подробности —
+`fixtures/demo/README.md`.
 
 ## Что где лежит
 
@@ -92,6 +110,7 @@ xcrun simctl launch booted com.recon.Recon
 | `Packages/ReconFeatures` | экраны |
 | `Packages/ReconComposition` | сборка зависимостей |
 | `fixtures/` | демоданные и эталон результата |
+| `fixtures/demo/` | готовые наборы, чтобы попробовать на устройстве — читать `fixtures/demo/README.md` |
 | `fixtures/injected/` | **учебные инъекции** — читать `fixtures/injected/README.md` |
 | `.claude/skills/recon-run/` | workflow: повторяемый прогон изменения |
 | `maestro/` | сценарии прогона по экранам — читать `maestro/README.md` |

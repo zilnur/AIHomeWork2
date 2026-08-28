@@ -64,9 +64,45 @@ public struct AppComposition {
         // их было видно в системном диалоге. Модель при этом не трогается:
         // тест диалога должен выбирать файл сам, иначе он ничего не проверяет.
         if has("seedDocuments") { seedDocuments() }
+
+        // `demoScenario=<имя>` берёт пару файлов из «Документов» приложения —
+        // туда их кладёт `scripts/load-demo-data.sh`. Нужен ровно потому,
+        // что системный диалог выбора файла не автоматизируется: без ключа
+        // ни один прогон не может показать наборы из `fixtures/demo/`.
+        // Выбор файла руками он не заменяет и не отменяет.
+        if let scenario = value(of: "demoScenario", in: arguments) {
+            loadFromDocuments("\(scenario)-gateway.csv", into: model, as: .gateway)
+            loadFromDocuments("\(scenario)-bank.csv", into: model, as: .bank)
+            return
+        }
+
         guard has("demoFixtures") else { return }
         load("gateway", into: model, as: .gateway)
         load("bank", into: model, as: .bank)
+    }
+
+    /// Значение ключа из аргументов запуска в обоих написаниях:
+    /// `-demoScenario day` (XCUITest) и `demoScenario=day` (Maestro).
+    private static func value(of key: String, in arguments: [String]) -> String? {
+        if let pair = arguments.first(where: { $0.hasPrefix("\(key)=") }) {
+            let text = pair.dropFirst(key.count + 1)
+            return text.isEmpty ? nil : String(text)
+        }
+        if let index = arguments.firstIndex(of: "-\(key)"), index + 1 < arguments.count {
+            let next = arguments[index + 1]
+            return next.hasPrefix("-") ? nil : next
+        }
+        return nil
+    }
+
+    private static func loadFromDocuments(_ name: String, into model: ImportViewModel, as side: Side) {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let url = documents.appendingPathComponent(name)
+        guard let data = try? Data(contentsOf: url) else {
+            assertionFailure("набор \(name) не найден в «Документах»; положить — scripts/load-demo-data.sh")
+            return
+        }
+        model.select(SelectedFile(name: name, data: data), for: side)
     }
 
     private static func seedDocuments() {

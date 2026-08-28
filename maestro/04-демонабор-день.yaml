@@ -1,0 +1,43 @@
+# Демонабор «рабочий день» из fixtures/demo/ — объём, три валюты,
+# все шесть классов расхождений.
+#
+# Файлы берутся из «Документов» приложения ключом demoScenario.
+# Положить их туда: ./scripts/load-demo-data.sh day
+#
+# Системный диалог выбора файла здесь тоже не используется — почему,
+# см. README в этой папке.
+appId: com.recon.Recon
+---
+- launchApp:
+    arguments:
+      demoScenario: day
+
+- assertVisible: "day-gateway.csv"
+- assertVisible: "day-bank.csv"
+- takeScreenshot: демонабор-01-импорт
+
+- tapOn: "Сверить"
+- assertVisible: "Сводка"
+
+# Цифры обязаны совпасть с fixtures/demo/EXPECTED.md
+- assertVisible: "Найдено расхождений: 14"
+- assertVisible: "121"
+- assertVisible: "119"
+- assertVisible: "117"
+- takeScreenshot: демонабор-02-сводка
+
+# Три валюты, каждая своей строкой; ноль в фунтах — не «всё сошлось»
+- assertVisible: "+150,10 EUR"
+- assertVisible: "0,00 GBP"
+- assertVisible: "+3 001,72 USD"
+
+- scrollUntilVisible:
+    element:
+      text: "Показать расхождения"
+    direction: DOWN
+- tapOn: "Показать расхождения"
+- assertVisible: "Расхождения"
+
+# Шестой класс, которого нет в основном наборе
+- assertVisible: "Сведено по сумме"
+- takeScreenshot: демонабор-03-список
