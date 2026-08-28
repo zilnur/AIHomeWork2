@@ -1,0 +1,89 @@
+Building for debugging...
+[0/10] /Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconComposition/.build/arm64-apple-macosx/debug/ReconCompositionPackageTests.derived/runner.swift
+[1/10] Write sources
+[7/10] Write swift-version--58304C5D6DBC2206.txt
+[9/19] Compiling ReconDomain SampleData.swift
+[10/19] Emitting module ReconDomain
+[11/19] Compiling ReconDomain Money.swift
+[12/19] Compiling ReconDomain Reconciler.swift
+[13/19] Compiling ReconDomain Transaction.swift
+[14/19] Compiling ReconDomain ReconciliationEngine.swift
+[15/19] Compiling ReconDomain TransactionSource.swift
+[16/19] Compiling ReconDomain Discrepancy.swift
+[17/19] Compiling ReconDomain Stubs.swift
+[18/56] Compiling ReconImport CSVDateParser.swift
+[19/56] Compiling ReconImport CSVDelimiter.swift
+[20/56] Compiling ReconImport CSVReader.swift
+[21/56] Compiling ReconImport CSVRecord.swift
+[22/56] Emitting module ReconImport
+[23/56] Compiling ReconImport AmountNormalizer.swift
+[24/56] Compiling ReconImport CSVImportError.swift
+[25/56] Compiling ReconImport CSVTransactionSource.swift
+[26/56] Compiling ReconImport CSVColumns.swift
+[27/56] Compiling ReconFeatures ToleranceOption.swift
+[28/56] Compiling ReconFeatures CurrencyDelta.swift
+[29/58] Compiling ReconFeatures MomentFormatter.swift
+[30/58] Compiling ReconFeatures FileDataLoading.swift
+[31/58] Compiling ReconFeatures KindCount.swift
+[32/58] Compiling ReconFeatures SummaryMetric.swift
+[33/58] Compiling ReconFeatures ReconRoute.swift
+[34/58] Compiling ReconFeatures AmountFormatter.swift
+[35/58] Compiling ReconFeatures FailureText.swift
+[36/58] Compiling ReconFeatures SelectedFile.swift
+[37/58] Compiling ReconFeatures SideIssues.swift
+[38/58] Emitting module ReconFeatures
+[39/58] Compiling ReconFeatures ImportViewModel.swift
+[40/58] Compiling ReconFeatures SecurityScopedFileLoader.swift
+[41/58] Compiling ReconFeatures MarkdownEscaping.swift
+[42/58] Compiling ReconFeatures MarkdownReport.swift
+[43/58] Compiling ReconFeatures ReconFlowView.swift
+[44/58] Compiling ReconFeatures ComparisonRow.swift
+[45/58] Compiling ReconFeatures DiscrepancyDetailView.swift
+[46/58] Compiling ReconFeatures DiscrepancyDetailViewModel.swift
+[47/58] Compiling ReconFeatures SummaryView.swift
+[48/58] Compiling ReconFeatures SummaryViewModel.swift
+[49/58] Compiling ReconFeatures DiscrepancyFilter.swift
+[50/58] Compiling ReconFeatures DiscrepancyListView.swift
+[51/58] Compiling ReconFeatures DiscrepancyListViewModel.swift
+[52/58] Compiling ReconFeatures ImportState.swift
+[53/58] Compiling ReconFeatures ImportView.swift
+[54/58] Compiling ReconFeatures DiscrepancyRow.swift
+[55/58] Compiling ReconFeatures ExportView.swift
+[56/58] Compiling ReconFeatures ExportViewModel.swift
+[57/60] Emitting module ReconComposition
+[58/60] Compiling ReconComposition AppComposition.swift
+[59/63] Compiling ReconCompositionTests AppCompositionTests.swift
+[60/63] Emitting module ReconCompositionTests
+[61/63] Compiling ReconCompositionTests DemoScenarioTests.swift
+[62/65] Emitting module ReconCompositionPackageTests
+[63/65] Compiling ReconCompositionPackageTests runner.swift
+[63/65] Write Objects.LinkFileList
+[64/65] Linking ReconCompositionPackageTests
+Build complete! (10.40s)
+Test Suite 'All tests' started at 2026-08-28 09:26:36.087.
+Test Suite 'All tests' passed at 2026-08-28 09:26:36.090.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.003) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Сборка приложения" started.
+􀟈  Suite "Демонаборы fixtures/demo" started.
+􀟈  Test "Настоящий парсер и настоящий движок находят расхождение" started.
+􀟈  Test "Приложение собрано на настоящих реализациях, а не на заглушках" started.
+􀟈  Test "Собирается вью-модель стартового экрана" started.
+􀟈  Test "«Грязный день»: пять битых строк не мешают сверке остальных" started.
+􀟈  Test "«Чистый день»: расхождений нет, дельта нулевая" started.
+􀟈  Test "«Рабочий день»: 14 расхождений всех шести классов" started.
+􀟈  Test "«Рабочий день»: дельта считается по каждой валюте отдельно" started.
+􀟈  Test "«Рабочий день»: закладки на месте поимённо" started.
+􁁛  Test "Собирается вью-модель стартового экрана" passed after 0.002 seconds.
+􁁛  Test "Приложение собрано на настоящих реализациях, а не на заглушках" passed after 0.003 seconds.
+􁁛  Test "Настоящий парсер и настоящий движок находят расхождение" passed after 0.003 seconds.
+􁁛  Suite "Сборка приложения" passed after 0.003 seconds.
+􁁛  Test "«Грязный день»: пять битых строк не мешают сверке остальных" passed after 0.008 seconds.
+􁁛  Test "«Чистый день»: расхождений нет, дельта нулевая" passed after 0.011 seconds.
+􁁛  Test "«Рабочий день»: 14 расхождений всех шести классов" passed after 0.022 seconds.
+􁁛  Test "«Рабочий день»: дельта считается по каждой валюте отдельно" passed after 0.023 seconds.
+􁁛  Test "«Рабочий день»: закладки на месте поимённо" passed after 0.023 seconds.
+􁁛  Suite "Демонаборы fixtures/demo" passed after 0.023 seconds.
+􁁛  Test run with 8 tests in 2 suites passed after 0.023 seconds.

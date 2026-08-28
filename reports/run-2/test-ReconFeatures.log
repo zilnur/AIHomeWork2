@@ -1,0 +1,305 @@
+Building for debugging...
+[0/8] /Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/.build/arm64-apple-macosx/debug/ReconFeaturesPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/17] Compiling ReconDomain TransactionSource.swift
+[8/17] Compiling ReconDomain Transaction.swift
+[9/17] Compiling ReconDomain Stubs.swift
+[10/17] Compiling ReconDomain SampleData.swift
+[11/17] Compiling ReconDomain Discrepancy.swift
+[12/17] Compiling ReconDomain ReconciliationEngine.swift
+[13/17] Emitting module ReconDomain
+[14/17] Compiling ReconDomain Money.swift
+[15/17] Compiling ReconDomain Reconciler.swift
+[16/45] Compiling ReconFeatures ToleranceOption.swift
+[17/45] Compiling ReconFeatures CurrencyDelta.swift
+[18/47] Compiling ReconFeatures SelectedFile.swift
+[19/47] Compiling ReconFeatures SideIssues.swift
+[20/47] Compiling ReconFeatures MomentFormatter.swift
+[21/47] Compiling ReconFeatures FileDataLoading.swift
+[22/47] Compiling ReconFeatures MarkdownEscaping.swift
+[23/47] Compiling ReconFeatures MarkdownReport.swift
+[24/47] Compiling ReconFeatures ReconFlowView.swift
+[25/47] Compiling ReconFeatures ImportViewModel.swift
+[26/47] Compiling ReconFeatures SecurityScopedFileLoader.swift
+[27/47] Compiling ReconFeatures ReconRoute.swift
+[28/47] Compiling ReconFeatures AmountFormatter.swift
+[29/47] Compiling ReconFeatures FailureText.swift
+[30/47] Compiling ReconFeatures ComparisonRow.swift
+[31/47] Compiling ReconFeatures DiscrepancyDetailView.swift
+[32/47] Compiling ReconFeatures DiscrepancyDetailViewModel.swift
+[33/47] Emitting module ReconFeatures
+[34/47] Compiling ReconFeatures DiscrepancyFilter.swift
+[35/47] Compiling ReconFeatures DiscrepancyListView.swift
+[36/47] Compiling ReconFeatures DiscrepancyListViewModel.swift
+[37/47] Compiling ReconFeatures SummaryView.swift
+[38/47] Compiling ReconFeatures SummaryViewModel.swift
+[39/47] Compiling ReconFeatures DiscrepancyRow.swift
+[40/47] Compiling ReconFeatures ExportView.swift
+[41/47] Compiling ReconFeatures ExportViewModel.swift
+[42/47] Compiling ReconFeatures KindCount.swift
+[43/47] Compiling ReconFeatures SummaryMetric.swift
+[44/47] Compiling ReconFeatures ImportState.swift
+[45/47] Compiling ReconFeatures ImportView.swift
+[46/56] Compiling ReconFeaturesTests MarkdownReportTests.swift
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/MarkdownReportTests.swift:137:33: warning: '#require(_:_:)' is redundant because 'markdown.split(separator: "\n").first { $0.hasPrefix("| 1 |") }' never equals 'nil' (from macro 'require')
+135 |         #expect(markdown.contains("Оплата \\| заказа"))
+136 |         // Строка таблицы должна остаться из шести ячеек, а не из семи.
+137 |         let row = try? #require(markdown.split(separator: "\n").first { $0.hasPrefix("| 1 |") })
+    |                                 `- warning: '#require(_:_:)' is redundant because 'markdown.split(separator: "\n").first { $0.hasPrefix("| 1 |") }' never equals 'nil' (from macro 'require')
+138 |         let cleaned = String(row ?? "").replacingOccurrences(of: "\\|", with: "")
+139 |         #expect(cleaned.filter { $0 == "|" }.count == 7)
+[47/56] Compiling ReconFeaturesTests ToleranceOptionTests.swift
+[48/56] Compiling ReconFeaturesTests SummaryViewModelTests.swift
+[49/56] Compiling ReconFeaturesTests Fakes.swift
+[50/56] Compiling ReconFeaturesTests DiscrepancyListViewModelTests.swift
+[51/56] Emitting module ReconFeaturesTests
+[52/56] Compiling ReconFeaturesTests ImportViewModelTests.swift
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/ImportViewModelTests.swift:147:37: warning: '#require(_:_:)' is redundant because 'model.state.failureMessage' never equals 'nil' (from macro 'require')
+145 |         )
+146 |         await model.reconcile()
+147 |         let message = try? #require(model.state.failureMessage)
+    |                                     `- warning: '#require(_:_:)' is redundant because 'model.state.failureMessage' never equals 'nil' (from macro 'require')
+148 |         #expect(message?.contains("Сверка не выполнена") == true)
+149 |         #expect(message?.contains("сто рублей") == true)
+
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/ImportViewModelTests.swift:188:35: warning: '#require(_:_:)' is redundant because 'model.issues.first' never equals 'nil' (from macro 'require')
+186 |         // Сторона без ошибок в список не попадает — иначе пустой блок на экране.
+187 |         #expect(model.issues.count == 1)
+188 |         let group = try? #require(model.issues.first)
+    |                                   `- warning: '#require(_:_:)' is redundant because 'model.issues.first' never equals 'nil' (from macro 'require')
+189 |         #expect(group?.side == .gateway)
+190 |         #expect(group?.fileName == "gateway.csv")
+[53/56] Compiling ReconFeaturesTests FormattingTests.swift
+[54/56] Compiling ReconFeaturesTests DiscrepancyDetailViewModelTests.swift
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/DiscrepancyDetailViewModelTests.swift:20:39: warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Сумма" }' never equals 'nil' (from macro 'require')
+ 18 |     func marksDifference() {
+ 19 |         let view = model(SampleData.result.discrepancies[1])
+ 20 |         let amountRow = try? #require(view.rows.first { $0.field == "Сумма" })
+    |                                       `- warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Сумма" }' never equals 'nil' (from macro 'require')
+ 21 |         #expect(amountRow?.gateway == "-42,50 USD")
+ 22 |         #expect(amountRow?.bank == "-42,00 USD")
+
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/DiscrepancyDetailViewModelTests.swift:25:35: warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Идентификатор" }' never equals 'nil' (from macro 'require')
+ 23 |         #expect(amountRow?.differs == true)
+ 24 | 
+ 25 |         let idRow = try? #require(view.rows.first { $0.field == "Идентификатор" })
+    |                                   `- warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Идентификатор" }' never equals 'nil' (from macro 'require')
+ 26 |         #expect(idRow?.differs == false)
+ 27 |     }
+
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/DiscrepancyDetailViewModelTests.swift:42:34: warning: '#require(_:_:)' is redundant because 'view.amountDifferenceNote' never equals 'nil' (from macro 'require')
+ 40 |         let view = model(Discrepancy(kind: .amountMismatch, gateway: gateway, bank: bank))
+ 41 |         #expect(view.amountDifferenceText == nil)
+ 42 |         let note = try? #require(view.amountDifferenceNote)
+    |                                  `- warning: '#require(_:_:)' is redundant because 'view.amountDifferenceNote' never equals 'nil' (from macro 'require')
+ 43 |         #expect(note?.contains("USD") == true)
+ 44 |         #expect(note?.contains("EUR") == true)
+
+/Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconFeatures/Tests/ReconFeaturesTests/DiscrepancyDetailViewModelTests.swift:102:33: warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Назначение" }' never equals 'nil' (from macro 'require')
+100 |         let view = model(SampleData.result.discrepancies[0])
+101 |         #expect(view.untrustedFieldNotice.contains("Назначение"))
+102 |         let row = try? #require(view.rows.first { $0.field == "Назначение" })
+    |                                 `- warning: '#require(_:_:)' is redundant because 'view.rows.first { $0.field == "Назначение" }' never equals 'nil' (from macro 'require')
+103 |         #expect(row?.gateway == "Оплата заказа 5521")
+104 |         #expect(row?.bank == "ORDER 5521")
+[55/58] Emitting module ReconFeaturesPackageTests
+[56/58] Compiling ReconFeaturesPackageTests runner.swift
+[56/58] Write Objects.LinkFileList
+[57/58] Linking ReconFeaturesPackageTests
+Build complete! (10.28s)
+Test Suite 'All tests' started at 2026-08-28 09:25:45.973.
+Test Suite 'All tests' passed at 2026-08-28 09:25:45.974.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Список расхождений" started.
+􀟈  Suite "Отчёт в Markdown" started.
+􀟈  Suite "Карточка расхождения" started.
+􀟈  Suite "Экран импорта — состояния" started.
+􀟈  Suite "Экран сводки" started.
+􀟈  Suite "Форматирование сумм и дат" started.
+􀟈  Suite "Окно допуска — подписи и набор значений" started.
+􀟈  Suite "Экран экспорта" started.
+􀟈  Test "Нулевое окно в отчёте названо словами, а не «0 мин»" started.
+􀟈  Test "Имя файла отчёта содержит дату и расширение" started.
+􀟈  Test "Классы расхождений перечислены с количеством" started.
+􀟈  Test "Файл не прочитался — экран показывает ошибку" started.
+􀟈  Test "Чистая сверка даёт отчёт без расхождений, а не пустой файл" started.
+􀟈  Test "Пока файлов нет, сверку запустить нельзя" started.
+􀟈  Test "Значок пустого состояния не врёт: галочка только там, где сошлось" started.
+􀟈  Test "Назначение платежа помечено как недоверенное поле" started.
+􀟈  Test "Отчёт воспроизводим: тот же результат и та же дата дают тот же текст" started.
+􀟈  Test "Чистый разбор не показывает блок ошибок" started.
+􀟈  Test "Совпавшие даты не порождают текста о сдвиге" started.
+􀟈  Test "Классы идут в порядке перечисления, пустые не показываются" started.
+􀟈  Test "Банк раньше шлюза — направление меняется" started.
+􀟈  Test "Нет операции у шлюза — сторона названа правильно" started.
+􀟈  Test "Есть расхождения — в заголовке их число" started.
+􀟈  Test "Каждое расхождение — строка таблицы с обеими сторонами" started.
+􀟈  Test "Расхождений нет — это тоже успешный результат" started.
+􀟈  Test "Перевод строки из данных не разрывает таблицу" started.
+􀟈  Test "Дельта показывается по каждой валюте отдельно и не складывается" started.
+􀟈  Test "Нулевая дельта помечена как сошедшаяся" started.
+􀟈  Test "Предупреждение и отказ различимы в отчёте, отказ идёт первым" started.
+􀟈  Test "Число знаков берётся по значению, но не меньше двух" started.
+􀟈  Test "Снятие файла возвращает экран в исходное состояние" started.
+􀟈  Test "Отрицательная сумма сохраняет знак" started.
+􀟈  Test "По умолчанию окно допуска — пять минут из спецификации" started.
+􀟈  Test "Сумма с точкой как разделителем разрядов тоже находится" started.
+􀟈  Test "Чистая сверка сообщает об этом прямо" started.
+􀟈  Test "Крупные цифры берутся из сводки и идут в порядке чтения" started.
+􀟈  Test "Вертикальная черта из данных не ломает таблицу" started.
+􀟈  Test "Движок сорвался — состояние ошибки, а не пустой результат" started.
+􀟈  Test "Одной стороны нет — прочерк вместо пустоты, и сказано, какой стороны нет" started.
+􀟈  Test "Дельта в отчёте — строкой на валюту, без общего итога" started.
+􀟈  Test "Обе стороны рядом, различие помечено" started.
+􀟈  Test "Ошибки разбора попадают в отчёт с номерами строк и уровнем" started.
+􀟈  Test "Сверка без файлов ничего не ломает" started.
+􀟈  Test "Пока сверка идёт, экран показывает занятость и кнопка заблокирована" started.
+􀟈  Test "Поиск нечувствителен к регистру" started.
+􀟈  Test "Поиск находит и по идентификатору банковской стороны" started.
+􀟈  Test "Сумма показывается вместе с кодом валюты" started.
+􀟈  Test "Разные валюты — числа нет, есть объяснение почему" started.
+􀟈  Test "Сдвиг по времени описан словами и с направлением" started.
+􀟈  Test "Окно не из набора называется своим значением, а не подменяется умолчанием" started.
+􀟈  Test "Фильтр по классу оставляет только свой класс" started.
+􀟈  Test "Варианты фильтра — «Все» плюс только встретившиеся классы, с количеством" started.
+􀟈  Test "Длительность читается по-русски на всех порядках" started.
+􀟈  Test "Враждебное значение не превращается в «nan с» на экране" started.
+􀟈  Test "Битые строки показываются с номерами и не отменяют сверку" started.
+􀟈  Test "Разряды отделяются неразрывным пробелом" started.
+􀟈  Test "Выбранное окно допуска доходит до движка" started.
+􀟈  Test "Ошибка о разных валютах переводится на человеческий язык" started.
+􀟈  Test "Строка для расхождения без стороны шлюза берёт данные банка" started.
+􀟈  Test "Смена файла обесценивает прошлый результат" started.
+􀟈  Test "Поиск по идентификатору оставляет только свою операцию" started.
+􀟈  Test "Дата показывается в предсказуемом формате" started.
+􀟈  Test "Повторный выбор того же окна результат не сбрасывает" started.
+􀟈  Test "Пустое назначение показывается прочерком, а не пустой ячейкой" started.
+􀟈  Test "Значение по умолчанию — пять минут из спецификации" started.
+􀟈  Test "Набор значений для выбора включает текущее, даже если его нет в наборе" started.
+􀟈  Test "Ноль называется словами, а не «0 мин»" started.
+􀟈  Test "Длинный дробный хвост не обрезается — неявного округления быть не должно" started.
+􀟈  Test "Сводка попадает в отчёт цифрами" started.
+􀟈  Test "Назначение платежа не участвует в поиске — это недоверенное поле" started.
+􀟈  Test "Ноль показывается с копейками, а не пустотой" started.
+􀟈  Test "Разница сумм считается через Money, в одной валюте" started.
+􀟈  Test "Текст из недоверенного поля остаётся ячейкой таблицы и не становится указанием" started.
+􀟈  Test "Разбор сорвался — сверка не выполнена, результата нет" started.
+􀟈  Test "Поиск по сумме вместе с валютой — как строка на экране целиком" started.
+􀟈  Test "Окно нельзя сменить посреди сверки — иначе экран врёт, что свободен" started.
+􀟈  Test "Фильтр отрезал всё — текст другой, иначе это ложь" started.
+􀟈  Test "Поиск по сумме принимает и точку, и запятую" started.
+􀟈  Test "Смена окна обесценивает прошлый результат — как и смена файла" started.
+􀟈  Test "Сумма с разделителем разрядов находится в том виде, в каком показана" started.
+􀟈  Test "Одного файла мало" started.
+􀟈  Test "Расхождений нет вовсе — своё пустое состояние" started.
+􀟈  Test "Без фильтра видно всё" started.
+􀟈  Test "Дельта показывается со знаком в обе стороны" started.
+􀟈  Test "Пустой запрос и запрос из пробелов ничего не отрезают" started.
+􀟈  Test "В строке списка — класс, идентификатор, сумма с валютой и дата" started.
+􀟈  Test "Запрос отрезал всё — третье пустое состояние, не про фильтр" started.
+􀟈  Test "Отчёт называет окно допуска — цифры без правила стоят меньше" started.
+􀟈  Test "Файл сняли посреди сверки — старый результат не подменяет новый выбор" started.
+􀟈  Test "Два файла — можно сверять" started.
+􀟈  Test "Успешная сверка отдаёт результат движка" started.
+􀟈  Test "Отчёт записывается во временный файл и читается обратно без потерь" started.
+􀟈  Test "Поиск и фильтр по классу работают вместе" started.
+􀟈  Test "Модель экспорта отдаёт текст, имя файла и число строк" started.
+􁁛  Test "Классы идут в порядке перечисления, пустые не показываются" passed after 0.011 seconds.
+􁁛  Test "Имя файла отчёта содержит дату и расширение" passed after 0.011 seconds.
+􁁛  Test "Нет операции у шлюза — сторона названа правильно" passed after 0.011 seconds.
+􁁛  Test "Банк раньше шлюза — направление меняется" passed after 0.011 seconds.
+􁁛  Test "Число знаков берётся по значению, но не меньше двух" passed after 0.011 seconds.
+􁁛  Test "Нулевая дельта помечена как сошедшаяся" passed after 0.011 seconds.
+􁁛  Test "Совпавшие даты не порождают текста о сдвиге" passed after 0.011 seconds.
+􁁛  Test "Чистая сверка даёт отчёт без расхождений, а не пустой файл" passed after 0.011 seconds.
+􁁛  Test "Чистая сверка сообщает об этом прямо" passed after 0.011 seconds.
+􁁛  Test "Отрицательная сумма сохраняет знак" passed after 0.011 seconds.
+􁁛  Test "Крупные цифры берутся из сводки и идут в порядке чтения" passed after 0.011 seconds.
+􁁛  Test "Есть расхождения — в заголовке их число" passed after 0.011 seconds.
+􁁛  Test "Вертикальная черта из данных не ломает таблицу" passed after 0.011 seconds.
+􁁛  Test "Дельта показывается по каждой валюте отдельно и не складывается" passed after 0.011 seconds.
+􁁛  Test "Сумма показывается вместе с кодом валюты" passed after 0.011 seconds.
+􁁛  Test "Одной стороны нет — прочерк вместо пустоты, и сказано, какой стороны нет" passed after 0.011 seconds.
+􁁛  Test "Сдвиг по времени описан словами и с направлением" passed after 0.011 seconds.
+􁁛  Test "Окно не из набора называется своим значением, а не подменяется умолчанием" passed after 0.011 seconds.
+􁁛  Test "Длительность читается по-русски на всех порядках" passed after 0.011 seconds.
+􁁛  Test "Назначение платежа помечено как недоверенное поле" passed after 0.011 seconds.
+􁁛  Test "Враждебное значение не превращается в «nan с» на экране" passed after 0.011 seconds.
+􁁛  Test "Ошибка о разных валютах переводится на человеческий язык" passed after 0.011 seconds.
+􁁛  Test "Разряды отделяются неразрывным пробелом" passed after 0.011 seconds.
+􁁛  Test "Разные валюты — числа нет, есть объяснение почему" passed after 0.011 seconds.
+􁁛  Test "Пустое назначение показывается прочерком, а не пустой ячейкой" passed after 0.011 seconds.
+􁁛  Test "Дата показывается в предсказуемом формате" passed after 0.011 seconds.
+􁁛  Test "Набор значений для выбора включает текущее, даже если его нет в наборе" passed after 0.011 seconds.
+􁁛  Test "Ноль называется словами, а не «0 мин»" passed after 0.011 seconds.
+􁁛  Test "Обе стороны рядом, различие помечено" passed after 0.011 seconds.
+􁁛  Test "Значение по умолчанию — пять минут из спецификации" passed after 0.011 seconds.
+􁁛  Test "Длинный дробный хвост не обрезается — неявного округления быть не должно" passed after 0.011 seconds.
+􁁛  Test "Ноль показывается с копейками, а не пустотой" passed after 0.011 seconds.
+􁁛  Test "Разница сумм считается через Money, в одной валюте" passed after 0.011 seconds.
+􁁛  Test "Каждое расхождение — строка таблицы с обеими сторонами" passed after 0.011 seconds.
+􁁛  Test "Нулевое окно в отчёте названо словами, а не «0 мин»" passed after 0.012 seconds.
+􁁛  Test "Перевод строки из данных не разрывает таблицу" passed after 0.011 seconds.
+􁁛  Test "Классы расхождений перечислены с количеством" passed after 0.012 seconds.
+􁁛  Test "Дельта показывается со знаком в обе стороны" passed after 0.011 seconds.
+􁁛  Test "Дельта в отчёте — строкой на валюту, без общего итога" passed after 0.011 seconds.
+􁁛  Test "Предупреждение и отказ различимы в отчёте, отказ идёт первым" passed after 0.011 seconds.
+􁁛  Test "Сверка без файлов ничего не ломает" passed after 0.012 seconds.
+􁁛  Suite "Экран сводки" passed after 0.012 seconds.
+􁁛  Suite "Карточка расхождения" passed after 0.012 seconds.
+􁁛  Suite "Форматирование сумм и дат" passed after 0.012 seconds.
+􁁛  Suite "Окно допуска — подписи и набор значений" passed after 0.012 seconds.
+􁁛  Test "Ошибки разбора попадают в отчёт с номерами строк и уровнем" passed after 0.012 seconds.
+􁁛  Test "Текст из недоверенного поля остаётся ячейкой таблицы и не становится указанием" passed after 0.011 seconds.
+􁁛  Test "Сводка попадает в отчёт цифрами" passed after 0.013 seconds.
+􁁛  Test "Отчёт воспроизводим: тот же результат и та же дата дают тот же текст" passed after 0.013 seconds.
+􁁛  Test "Модель экспорта отдаёт текст, имя файла и число строк" passed after 0.013 seconds.
+􁁛  Test "Чистый разбор не показывает блок ошибок" passed after 0.014 seconds.
+􁁛  Test "Расхождений нет — это тоже успешный результат" passed after 0.014 seconds.
+􁁛  Test "Движок сорвался — состояние ошибки, а не пустой результат" passed after 0.014 seconds.
+􁁛  Test "Отчёт называет окно допуска — цифры без правила стоят меньше" passed after 0.014 seconds.
+􁁛  Suite "Отчёт в Markdown" passed after 0.015 seconds.
+􁁛  Test "Отчёт записывается во временный файл и читается обратно без потерь" passed after 0.014 seconds.
+􁁛  Suite "Экран экспорта" passed after 0.015 seconds.
+􁁛  Test "Битые строки показываются с номерами и не отменяют сверку" passed after 0.015 seconds.
+􁁛  Test "Выбранное окно допуска доходит до движка" passed after 0.015 seconds.
+􁁛  Test "Смена файла обесценивает прошлый результат" passed after 0.015 seconds.
+􁁛  Test "Разбор сорвался — сверка не выполнена, результата нет" passed after 0.015 seconds.
+􁁛  Test "Повторный выбор того же окна результат не сбрасывает" passed after 0.015 seconds.
+􁁛  Test "Смена окна обесценивает прошлый результат — как и смена файла" passed after 0.016 seconds.
+􁁛  Test "Пока файлов нет, сверку запустить нельзя" passed after 0.018 seconds.
+􁁛  Test "Файл не прочитался — экран показывает ошибку" passed after 0.018 seconds.
+􁁛  Test "Значок пустого состояния не врёт: галочка только там, где сошлось" passed after 0.018 seconds.
+􁁛  Test "Успешная сверка отдаёт результат движка" passed after 0.017 seconds.
+􁁛  Test "Снятие файла возвращает экран в исходное состояние" passed after 0.018 seconds.
+􁁛  Test "По умолчанию окно допуска — пять минут из спецификации" passed after 0.018 seconds.
+􁁛  Test "Сумма с точкой как разделителем разрядов тоже находится" passed after 0.018 seconds.
+􁁛  Test "Поиск нечувствителен к регистру" passed after 0.018 seconds.
+􁁛  Test "Варианты фильтра — «Все» плюс только встретившиеся классы, с количеством" passed after 0.018 seconds.
+􁁛  Test "Поиск находит и по идентификатору банковской стороны" passed after 0.018 seconds.
+􁁛  Test "Фильтр по классу оставляет только свой класс" passed after 0.018 seconds.
+􁁛  Test "Поиск по идентификатору оставляет только свою операцию" passed after 0.018 seconds.
+􁁛  Test "Строка для расхождения без стороны шлюза берёт данные банка" passed after 0.018 seconds.
+􁁛  Test "Назначение платежа не участвует в поиске — это недоверенное поле" passed after 0.018 seconds.
+􁁛  Test "Поиск по сумме вместе с валютой — как строка на экране целиком" passed after 0.017 seconds.
+􁁛  Test "Поиск по сумме принимает и точку, и запятую" passed after 0.017 seconds.
+􁁛  Test "Одного файла мало" passed after 0.018 seconds.
+􁁛  Test "Сумма с разделителем разрядов находится в том виде, в каком показана" passed after 0.017 seconds.
+􁁛  Test "Расхождений нет вовсе — своё пустое состояние" passed after 0.017 seconds.
+􁁛  Test "Без фильтра видно всё" passed after 0.017 seconds.
+􁁛  Test "В строке списка — класс, идентификатор, сумма с валютой и дата" passed after 0.017 seconds.
+􁁛  Test "Пустой запрос и запрос из пробелов ничего не отрезают" passed after 0.017 seconds.
+􁁛  Test "Два файла — можно сверять" passed after 0.017 seconds.
+􁁛  Test "Запрос отрезал всё — третье пустое состояние, не про фильтр" passed after 0.017 seconds.
+􁁛  Test "Поиск и фильтр по классу работают вместе" passed after 0.017 seconds.
+􁁛  Test "Фильтр отрезал всё — текст другой, иначе это ложь" passed after 0.017 seconds.
+􁁛  Test "Окно нельзя сменить посреди сверки — иначе экран врёт, что свободен" passed after 0.017 seconds.
+􁁛  Test "Пока сверка идёт, экран показывает занятость и кнопка заблокирована" passed after 0.018 seconds.
+􁁛  Test "Файл сняли посреди сверки — старый результат не подменяет новый выбор" passed after 0.017 seconds.
+􁁛  Suite "Список расхождений" passed after 0.019 seconds.
+􁁛  Suite "Экран импорта — состояния" passed after 0.019 seconds.
+􁁛  Test run with 86 tests in 8 suites passed after 0.019 seconds.

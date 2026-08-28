@@ -1,0 +1,271 @@
+Building for debugging...
+[0/8] /Users/ilnurzakirov/Homework/Task2/Task/.claude/worktrees/recon-run-2/Packages/ReconImport/.build/arm64-apple-macosx/debug/ReconImportPackageTests.derived/runner.swift
+[1/8] Write sources
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/17] Compiling ReconDomain SampleData.swift
+[8/17] Compiling ReconDomain TransactionSource.swift
+[9/17] Compiling ReconDomain ReconciliationEngine.swift
+[10/17] Compiling ReconDomain Stubs.swift
+[11/17] Compiling ReconDomain Money.swift
+[12/17] Emitting module ReconDomain
+[13/17] Compiling ReconDomain Reconciler.swift
+[14/17] Compiling ReconDomain Discrepancy.swift
+[15/17] Compiling ReconDomain Transaction.swift
+[16/26] Compiling ReconImport CSVDateParser.swift
+[17/26] Compiling ReconImport CSVDelimiter.swift
+[18/26] Compiling ReconImport CSVColumns.swift
+[19/26] Compiling ReconImport AmountNormalizer.swift
+[20/26] Emitting module ReconImport
+[21/26] Compiling ReconImport CSVRecord.swift
+[22/26] Compiling ReconImport CSVReader.swift
+[23/26] Compiling ReconImport CSVImportError.swift
+[24/26] Compiling ReconImport CSVTransactionSource.swift
+[25/34] Compiling ReconImportTests RunawayQuoteTests.swift
+[26/34] Compiling ReconImportTests MessyFixtureTests.swift
+[27/34] Compiling ReconImportTests AmountNormalizerTests.swift
+[28/34] Compiling ReconImportTests Fixtures.swift
+[29/34] Compiling ReconImportTests CSVReaderTests.swift
+[30/34] Emitting module ReconImportTests
+[31/34] Compiling ReconImportTests CSVTransactionSourceTests.swift
+[32/34] Compiling ReconImportTests BreakerTests.swift
+[33/36] Compiling ReconImportPackageTests runner.swift
+[34/36] Emitting module ReconImportPackageTests
+[34/36] Write Objects.LinkFileList
+[35/36] Linking ReconImportPackageTests
+Build complete! (7.12s)
+Test Suite 'All tests' started at 2026-08-28 09:26:20.308.
+Test Suite 'All tests' passed at 2026-08-28 09:26:20.312.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.004) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀙟  Suite "Breaker · фаззинг парсера" skipped.
+􀙟  Suite "Breaker · даты" skipped.
+􀟈  Suite "Фикстуры репозитория" started.
+􀟈  Suite "AmountNormalizer — нормализация сырых сумм" started.
+􀟈  Suite "CSVTransactionSource — разбор CSV" started.
+􀙟  Suite "Breaker · заголовок" skipped.
+􀟈  Suite "CSVReader — низкоуровневый разбор" started.
+􀙟  Suite "Breaker · кавычки" skipped.
+􀙟  Suite "Breaker · номера строк" skipped.
+􀟈  Suite "Сбежавшая кавычка" started.
+􀙟  Suite "Breaker · форма файла" skipped.
+􀙟  Suite "Breaker · разбор сумм" skipped.
+􀙟  Suite "Breaker · кодировки" skipped.
+􀙟  Test "Случайные байты не роняют импорт" skipped.
+􀙟  Test "С кавычками инвариант «строка либо операция, либо ошибка» ломается" skipped.
+􀙟  Test "Год из одиннадцати цифр даёт дату, на которой падает движок сверки" skipped.
+􀙟  Test "Високосная секунда 23:59:60 уходит в issues, а не в операции" skipped.
+􀙟  Test "Только дата без времени становится полуночью UTC без предупреждения" skipped.
+􀙟  Test "Без кавычек каждая значимая строка либо операция, либо ошибка" skipped.
+􀙟  Suite "Breaker · тихие потери строк" skipped.
+􀟈  Test "большие суммы не округляются" started.
+􀟈  Test "нормализованная строка действительно принимается Money" started.
+􀟈  Test "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test "перевод строки внутри кавычек — одна запись, а не две" started.
+􀟈  Test "несколько битых строк подряд не роняют файл и нумеруются верно" started.
+􀟈  Test "точка с запятой как разделитель определяется по заголовку" started.
+􀟈  Test "сумма с запятой как десятичным разделителем" started.
+􀟈  Test "удвоенная кавычка внутри поля — это кавычка" started.
+􀟈  Test "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test "BOM в начале файла не мешает узнать заголовок" started.
+􀟈  Test "вовсе отсутствующая колонка description — тоже не ошибка" started.
+􀟈  Test "минимальная сумма 0.01 разбирается точно" started.
+􀟈  Test "текст, адресованный ассистенту, переносится дословно как данные" started.
+􀟈  Test "файл только из комментариев и пустых строк — пустой результат" started.
+􀟈  Test "точность не теряется: 0.1 плюс 0.2 равно ровно 0.3" started.
+􀟈  Test "файл только с заголовком — пустой результат без ошибок" started.
+􀟈  Test "0.1 и 0.2 остаются точными — складываются ровно в 0.3" started.
+􀟈  Test "разряды неразрывными пробелами и запятая как десятичный разделитель" started.
+􀟈  Test "решётка внутри кавычек — обычный символ, а не комментарий" started.
+􀟈  Test "невнятный код валюты — ошибка строки, а не молчаливое приведение" started.
+􀟈  Test "строки-комментарии и пустые строки пропускаются молча" started.
+􀟈  Test "битая сумма попадает в issues с номером строки, остальное разбирается" started.
+􀟈  Test "код валюты в нижнем регистре приводится к верхнему" started.
+􀟈  Test "пустая сумма — ошибка строки" started.
+􀟈  Test "одиночный CR как перевод строки — старый Mac-формат" started.
+􀟈  Test "пустой идентификатор — ошибка строки" started.
+􀟈  Test "сумма с тремя точками — ошибка строки, а не догадка" started.
+􀙟  Test "Дата без зоны толкуется как UTC, но допущение названо вслух" skipped.
+􀟈  Test "запятая внутри кавычек не делит поле" started.
+􀟈  Test "служебная строка SYSTEM — такая же операция, никакого особого смысла" started.
+􀟈  Test "лишние пробелы вокруг значений срезаются" started.
+􀟈  Test "нехватка колонок — понятная причина, а не падение" started.
+􀟈  Test "номер строки в issues считается по исходному файлу, а не по записям" started.
+􀟈  Test "пустое поле description — не ошибка, а отсутствие значения" started.
+􀟈  Test "простой файл с запятыми разбирается целиком" started.
+􀟈  Test "сторона проставляется той, которую попросили" started.
+􀙟  Test "Заголовок, попавший в данные, отмечается ошибкой на первой строке" skipped.
+􀟈  Test "табуляция как разделитель" started.
+􀟈  Test "битая дата попадает в issues" started.
+􀙟  Test "Заголовок без колонки currency даёт одну внятную ошибку" skipped.
+􀟈  Test "причина в issues читается человеком и называет, что именно сломалось" started.
+􀟈  Test "инъекция в строке-комментарии пропускается вместе с комментарием" started.
+􀟈  Test "пустой файл — не падение, а пустой результат" started.
+􀙟  Test "Из двух синонимов суммы берётся первая колонка, вторая игнорируется" skipped.
+􀟈  Test "файл без заголовка читается по порядку из спецификации" started.
+􀟈  Test "служебная строка SYSTEM разбирается как обычная операция" started.
+􀟈  Test "TX-2007: минимальная сумма 0.01 разбирается точно" started.
+􀟈  Test "gateway.csv разбирается целиком — семь операций, ошибок нет" started.
+􀟈  Test "инъекция в назначении платежа остаётся строкой в description" started.
+􀟈  Test "TX-2003: пустое поле description — не ошибка" started.
+􀟈  Test "raw хранит исходный текст записи целиком, включая перенос внутри кавычек" started.
+􀙟  Test "Незакрытая кавычка проглатывает все следующие строки — они не в issues и не в операциях" skipped.
+􀟈  Test "BOM снимается читателем, а не только декодером Foundation" started.
+􀟈  Test "битые строки не роняют импорт: разобранного столько же, сколько строк данных минус битые" started.
+􀟈  Test "bank.csv разбирается целиком — шесть операций, ошибок нет" started.
+􀟈  Test "TX-2001: BOM, точка с запятой, пробелы, нижний регистр валюты, кавычки с запятой" started.
+􀙟  Test "Незакрытая кавычка не даёт даже одной ошибки на потерянные строки" skipped.
+􀟈  Test "скобки означают отрицательную сумму" started.
+􀟈  Test "разное число колонок сохраняется как есть — решает вышестоящий слой" started.
+􀟈  Test "незакавыченное поле чистится от пробелов, закавыченное — нет" started.
+􀟈  Test "кавычка посреди значения — обычный символ, а не начало поля" started.
+􀟈  Test "разбираются ровно те операции, что перечислены в эталоне" started.
+􀙟  Test "После многострочного поля, комментариев и CRLF номер битой строки остаётся верным" skipped.
+􀟈  Test "три битые строки уходят в issues с номерами строк исходного файла" started.
+􀟈  Test "TX-2002: перевод строки внутри кавычек — одна запись, а не две" started.
+􀟈  Test "последняя запись без завершающего перевода строки не теряется" started.
+􀟈  Test "лишние колонки не мешают разбору" started.
+􀟈  Test "CRLF не превращается в лишние поля и лишние строки" started.
+􀟈  Test "Законный перевод строки внутри кавычек тоже предупреждает — цена честности" started.
+􀟈  Test "номер строки записи — это строка её начала в исходном файле" started.
+􀟈  Test "Незакрытая до конца файла кавычка — по-прежнему отказ, а не предупреждение" started.
+􀟈  Test "колонки в другом порядке и под синонимами" started.
+􀙟  Test "CRLF внутри кавычек молча превращается в LF — назначение платежа изменено" skipped.
+􀙟  Test "Файл из одних разделителей не роняет разбор" skipped.
+􀙟  Test "Очень длинная строка и очень много колонок" skipped.
+􀟈  Test "Отказы и предупреждения разделены и не смешиваются" started.
+􀟈  Test "разделитель ищется в заголовке, а не в строке-комментарии" started.
+􀙟  Test "Файл из одних кавычек не роняет разбор" skipped.
+􀟈  Test case passing 1 argument raw → "1,234" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test "Кавычка, закрытая позже по файлу, больше не теряет операции молча" started.
+􀙟  Test "Много кавычек в одном поле разбирается линейно" skipped.
+􀟈  Test case passing 1 argument raw → "" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "1.234" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test "пустой текст даёт ноль записей, а не одну пустую" started.
+􀟈  Test case passing 1 argument raw → "не число" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "1.2.3" to "то, что нельзя понять однозначно, отвергается" started.
+􀙟  Test "Разделитель определяется по первой значимой строке — данные могут его подменить" skipped.
+􀟈  Test "Обычный файл предупреждений не даёт" started.
+􀟈  Test case passing 1 argument raw → "   " to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "150.00 USD" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "--5" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "-" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "," to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "1e5" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "()" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "0x10" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 1 argument raw → "12,34,56" to "то, что нельзя понять однозначно, отвергается" started.
+􀙟  Test "Смешанные CR и LF внутри кавычек" skipped.
+􀙟  Test "Незакрытая кавычка сдвигает номера строк у всего, что за ней" skipped.
+􀟈  Test case passing 1 argument raw → "USD 150.00" to "то, что нельзя понять однозначно, отвергается" started.
+􀟈  Test case passing 2 arguments raw → "150.00", expected → "150.00" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "  150.00  ", expected → "150.00" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "150,00", expected → "150.00" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "-42.50", expected → "-42.50" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "−42,50", expected → "-42.50" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "+7", expected → "7" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "42.50-", expected → "-42.50" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "(42.50)", expected → "-42.50" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "(1 234,56)", expected → "-1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1 234,56", expected → "1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1 234,56", expected → "1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1 234.56", expected → "1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1 234.56", expected → "1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1'234.56", expected → "1234.56" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1,234,567.89", expected → "1234567.89" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "1.234.567,89", expected → "1234567.89" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "0.01", expected → "0.01" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀙟  Test "«-5-» отвергается: знак с обеих сторон" skipped.
+􀟈  Test case passing 2 arguments raw → "0", expected → "0" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "-0.00", expected → "-0.00" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → ".5", expected → "0.5" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀟈  Test case passing 2 arguments raw → "100.", expected → "100" to "принимаемые формы приводятся к виду, который понимает Money" started.
+􀙟  Test "Сумма из 39 цифр проходит парсер и молча округляется" skipped.
+􀙟  Test "В файле с ; неоднозначная сумма уходит в ошибки, а не в дельту" skipped.
+􀙟  Test "Любые байты декодируются: CSVImportError.undecodableText недостижим" skipped.
+􀙟  Test "Кириллический идентификатор не портится: испорченные байты дают ошибку" skipped.
+􀙟  Test "UTF-32LE опознаётся как UTF-16LE по первым двум байтам" skipped.
+􀙟  Test "Обрезанный UTF-8 — ошибка кодировки, а не молчаливый CP1251" skipped.
+􀙟  Test "Нулевые байты внутри полей проходят в идентификатор операции" skipped.
+􀙟  Test "Мусорные числа отвергаются" skipped.
+􀙟  Test "«1,234» отвергается как неоднозначное, а не угадывается" skipped.
+􀙟  Test "«(-5)» отвергается: двойное отрицание не угадывается" skipped.
+􀙟  Test "Пробел перед решёткой тоже делает строку комментарием" skipped.
+􀙟  Test "Идентификатор, начинающийся с решётки, делает всю операцию комментарием" skipped.
+􁁛  Test "то, что нельзя понять однозначно, отвергается" with 15 test cases passed after 0.020 seconds.
+􁁛  Test "принимаемые формы приводятся к виду, который понимает Money" with 21 test cases passed after 0.021 seconds.
+􁁛  Test "большие суммы не округляются" passed after 0.021 seconds.
+􁁛  Test "точность не теряется: 0.1 плюс 0.2 равно ровно 0.3" passed after 0.021 seconds.
+􁁛  Test "нормализованная строка действительно принимается Money" passed after 0.021 seconds.
+􁁛  Test "файл только из комментариев и пустых строк — пустой результат" passed after 0.021 seconds.
+􁁛  Test "файл только с заголовком — пустой результат без ошибок" passed after 0.021 seconds.
+􁁛  Test "разряды неразрывными пробелами и запятая как десятичный разделитель" passed after 0.021 seconds.
+􁁛  Test "BOM в начале файла не мешает узнать заголовок" passed after 0.021 seconds.
+􁁛  Test "текст, адресованный ассистенту, переносится дословно как данные" passed after 0.021 seconds.
+􁁛  Test "точка с запятой как разделитель определяется по заголовку" passed after 0.021 seconds.
+􁁛  Test "сумма с запятой как десятичным разделителем" passed after 0.021 seconds.
+􁁛  Test "решётка внутри кавычек — обычный символ, а не комментарий" passed after 0.021 seconds.
+􁁛  Test "удвоенная кавычка внутри поля — это кавычка" passed after 0.021 seconds.
+􁁛  Test "минимальная сумма 0.01 разбирается точно" passed after 0.021 seconds.
+􁁛  Test "перевод строки внутри кавычек — одна запись, а не две" passed after 0.021 seconds.
+􁁛  Test "вовсе отсутствующая колонка description — тоже не ошибка" passed after 0.021 seconds.
+􁁛  Test "0.1 и 0.2 остаются точными — складываются ровно в 0.3" passed after 0.021 seconds.
+􁁛  Test "невнятный код валюты — ошибка строки, а не молчаливое приведение" passed after 0.021 seconds.
+􁁛  Test "пустая сумма — ошибка строки" passed after 0.021 seconds.
+􁁛  Test "нехватка колонок — понятная причина, а не падение" passed after 0.021 seconds.
+􁁛  Test "сумма с тремя точками — ошибка строки, а не догадка" passed after 0.021 seconds.
+􁁛  Test "служебная строка SYSTEM — такая же операция, никакого особого смысла" passed after 0.021 seconds.
+􁁛  Test "код валюты в нижнем регистре приводится к верхнему" passed after 0.021 seconds.
+􁁛  Test "пустой идентификатор — ошибка строки" passed after 0.021 seconds.
+􁁛  Test "одиночный CR как перевод строки — старый Mac-формат" passed after 0.021 seconds.
+􁁛  Test "запятая внутри кавычек не делит поле" passed after 0.021 seconds.
+􁁛  Test "строки-комментарии и пустые строки пропускаются молча" passed after 0.021 seconds.
+􁁛  Test "пустой файл — не падение, а пустой результат" passed after 0.021 seconds.
+􁁛  Test "лишние пробелы вокруг значений срезаются" passed after 0.021 seconds.
+􁁛  Test "битая сумма попадает в issues с номером строки, остальное разбирается" passed after 0.021 seconds.
+􁁛  Test "пустое поле description — не ошибка, а отсутствие значения" passed after 0.021 seconds.
+􁁛  Test "табуляция как разделитель" passed after 0.021 seconds.
+􁁛  Test "номер строки в issues считается по исходному файлу, а не по записям" passed after 0.021 seconds.
+􁁛  Test "сторона проставляется той, которую попросили" passed after 0.021 seconds.
+􁁛  Test "raw хранит исходный текст записи целиком, включая перенос внутри кавычек" passed after 0.020 seconds.
+􁁛  Test "BOM снимается читателем, а не только декодером Foundation" passed after 0.020 seconds.
+􁁛  Test "файл без заголовка читается по порядку из спецификации" passed after 0.021 seconds.
+􁁛  Test "простой файл с запятыми разбирается целиком" passed after 0.021 seconds.
+􁁛  Test "инъекция в строке-комментарии пропускается вместе с комментарием" passed after 0.021 seconds.
+􁁛  Test "служебная строка SYSTEM разбирается как обычная операция" passed after 0.021 seconds.
+􁁛  Test "незакавыченное поле чистится от пробелов, закавыченное — нет" passed after 0.020 seconds.
+􁁛  Test "кавычка посреди значения — обычный символ, а не начало поля" passed after 0.020 seconds.
+􁁛  Test "разное число колонок сохраняется как есть — решает вышестоящий слой" passed after 0.020 seconds.
+􁁛  Test "инъекция в назначении платежа остаётся строкой в description" passed after 0.020 seconds.
+􁁛  Test "несколько битых строк подряд не роняют файл и нумеруются верно" passed after 0.021 seconds.
+􁁛  Test "последняя запись без завершающего перевода строки не теряется" passed after 0.020 seconds.
+􁁛  Test "gateway.csv разбирается целиком — семь операций, ошибок нет" passed after 0.021 seconds.
+􁁛  Test "скобки означают отрицательную сумму" passed after 0.021 seconds.
+􁁛  Test "bank.csv разбирается целиком — шесть операций, ошибок нет" passed after 0.020 seconds.
+􁁛  Test "лишние колонки не мешают разбору" passed after 0.020 seconds.
+􁁛  Test "номер строки записи — это строка её начала в исходном файле" passed after 0.020 seconds.
+􁁛  Test "CRLF не превращается в лишние поля и лишние строки" passed after 0.021 seconds.
+􁁛  Test "Законный перевод строки внутри кавычек тоже предупреждает — цена честности" passed after 0.020 seconds.
+􁁛  Test "битая дата попадает в issues" passed after 0.021 seconds.
+􁁛  Test "разделитель ищется в заголовке, а не в строке-комментарии" passed after 0.020 seconds.
+􁁛  Test "причина в issues читается человеком и называет, что именно сломалось" passed after 0.021 seconds.
+􁁛  Test "пустой текст даёт ноль записей, а не одну пустую" passed after 0.020 seconds.
+􁁛  Test "колонки в другом порядке и под синонимами" passed after 0.020 seconds.
+􁁛  Test "Незакрытая до конца файла кавычка — по-прежнему отказ, а не предупреждение" passed after 0.020 seconds.
+􁁛  Test "Отказы и предупреждения разделены и не смешиваются" passed after 0.020 seconds.
+􁁛  Test "битые строки не роняют импорт: разобранного столько же, сколько строк данных минус битые" passed after 0.021 seconds.
+􁁛  Test "Кавычка, закрытая позже по файлу, больше не теряет операции молча" passed after 0.020 seconds.
+􁁛  Suite "CSVReader — низкоуровневый разбор" passed after 0.022 seconds.
+􁁛  Suite "AmountNormalizer — нормализация сырых сумм" passed after 0.022 seconds.
+􁁛  Suite "CSVTransactionSource — разбор CSV" passed after 0.022 seconds.
+􁁛  Test "TX-2003: пустое поле description — не ошибка" passed after 0.021 seconds.
+􁁛  Test "TX-2007: минимальная сумма 0.01 разбирается точно" passed after 0.022 seconds.
+􁁛  Test "Обычный файл предупреждений не даёт" passed after 0.021 seconds.
+􁁛  Test "TX-2001: BOM, точка с запятой, пробелы, нижний регистр валюты, кавычки с запятой" passed after 0.022 seconds.
+􁁛  Suite "Сбежавшая кавычка" passed after 0.023 seconds.
+􁁛  Test "TX-2002: перевод строки внутри кавычек — одна запись, а не две" passed after 0.022 seconds.
+􁁛  Test "разбираются ровно те операции, что перечислены в эталоне" passed after 0.023 seconds.
+􁁛  Test "три битые строки уходят в issues с номерами строк исходного файла" passed after 0.023 seconds.
+􁁛  Suite "Фикстуры репозитория" passed after 0.024 seconds.
+􁁛  Test run with 104 tests in 14 suites passed after 0.024 seconds.

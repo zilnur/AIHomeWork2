@@ -1,0 +1,57 @@
+diff --git a/Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportView.swift b/Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportView.swift
+index 9944262..6941cc0 100644
+--- a/Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportView.swift
++++ b/Packages/ReconFeatures/Sources/ReconFeatures/Import/ImportView.swift
+@@ -8,8 +8,27 @@ public struct ImportView: View {
+     private let model: ImportViewModel
+     private let onFinished: () -> Void
+ 
++    /// Для какой стороны сейчас открыт системный диалог.
++    ///
++    /// Живёт до тех пор, пока не отработает замыкание с результатом: именно
++    /// оттуда мы узнаём, в какой слот класть выбранный файл.
+     @State private var pickingSide: Side?
+ 
++    /// Показан ли системный диалог.
++    ///
++    /// Отдельное поле, а не `pickingSide != nil`, и это принципиально.
++    /// Раньше признак показа был связкой, выведенной из `pickingSide`,
++    /// и её сеттер обнулял сторону при закрытии диалога. SwiftUI закрывает
++    /// диалог **до** вызова замыкания с результатом — к моменту, когда
++    /// приходил выбранный файл, сторона была уже `nil`, замыкание выходило
++    /// по `guard`, и файл молча выбрасывался. Выбрать файл руками было
++    /// нельзя вообще: слот оставался пустым, ошибку экран не показывал.
++    ///
++    /// Прогоны этого не ловили: и UI-тесты, и Maestro подставляют
++    /// демоданные ключом `-demoFixtures`, а тест на диалог проверяет только,
++    /// что диалог открылся. Нашлось ручным прогоном на симуляторе.
++    @State private var isPickingFile = false
++
+     public init(model: ImportViewModel, onFinished: @escaping () -> Void) {
+         self.model = model
+         self.onFinished = onFinished
+@@ -39,13 +58,12 @@ public struct ImportView: View {
+         }
+         .navigationTitle("Сверка")
+         .fileImporter(
+-            isPresented: Binding(
+-                get: { pickingSide != nil },
+-                set: { if !$0 { pickingSide = nil } }
+-            ),
++            isPresented: $isPickingFile,
+             allowedContentTypes: [.commaSeparatedText, .plainText, .text],
+             allowsMultipleSelection: false
+         ) { outcome in
++            // Сторону забираем здесь и только здесь: закрытие диалога её
++            // больше не трогает, поэтому к этому моменту она ещё жива.
+             let side = pickingSide
+             pickingSide = nil
+             guard let side else { return }
+@@ -95,6 +113,7 @@ public struct ImportView: View {
+             }
+             Button(model.file(for: side) == nil ? "Выбрать файл" : "Заменить файл") {
+                 pickingSide = side
++                isPickingFile = true
+             }
+             .buttonStyle(.bordered)
+             .disabled(model.state.isBusy)
